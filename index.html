@@ -481,7 +481,7 @@
 
         // 👉 MODE TEST : true = le PDF est offert et le paiement est masqué (pendant la phase de test).
         //    Mettre à false quand Stripe sera branché.
-        const MODE_TEST = true;
+        const MODE_TEST = false;
 
         // Prix affiché (doit être le même que le prix créé dans Stripe)
         const PRIX_PASS = '4,90 €';
@@ -585,21 +585,25 @@
         }
 
         const paramsUrl = new URLSearchParams(window.location.search);
-        // Test du paiement réservé au propriétaire : ouvrir le site avec ?stripe=test (reste actif dans l'onglet)
+        // Test du paiement réservé au propriétaire.
+        // Activer : ouvrir une fois le site avec ?stripe=test (ou #stripe=test). Désactiver : ?stripe=off
+        // Le réglage reste mémorisé sur cet appareil, même en changeant d'onglet.
+        const demandeTest = paramsUrl.get('stripe') || ((window.location.hash.match(/stripe=(\w+)/) || [])[1] || '');
         try {
-            if (paramsUrl.get('stripe') === 'test') {
-                sessionStorage.setItem('dossierBlinde_stripe_test', '1');
-                // Pendant la phase de test, on oublie le Pass de test pour pouvoir refaire le parcours de paiement
-                if (MODE_TEST) localStorage.removeItem('dossierBlinde_token');
+            if (demandeTest === 'test') {
+                localStorage.setItem('dossierBlinde_stripe_test', '1');
+                localStorage.removeItem('dossierBlinde_token'); // on oublie le Pass sur cet appareil pour refaire le paiement
+            } else if (demandeTest === 'off') {
+                localStorage.removeItem('dossierBlinde_stripe_test');
             }
         } catch (e) { /* rien */ }
-        const STRIPE_TEST_ACTIF = (function () { try { return sessionStorage.getItem('dossierBlinde_stripe_test') === '1'; } catch (e) { return false; } })();
+        const STRIPE_TEST_ACTIF = (function () { try { return localStorage.getItem('dossierBlinde_stripe_test') === '1'; } catch (e) { return false; } })();
         // Le paiement est demandé si le mode test est coupé, ou si le propriétaire teste le paiement
         const PAIEMENT_ACTIF = !MODE_TEST || STRIPE_TEST_ACTIF;
 
         if (paramsUrl.get('session_id')) {
             activerPassApresPaiement(paramsUrl.get('session_id'));
-        } else if (paramsUrl.get('paiement') === 'annule' || paramsUrl.get('stripe')) {
+        } else if (paramsUrl.get('paiement') === 'annule' || paramsUrl.get('stripe') || demandeTest) {
             window.history.replaceState({}, document.title, window.location.pathname);
         }
 
@@ -2633,6 +2637,13 @@
         chargerChecklist();
         chargerCoffreDepuisAppareil();
         verifierPassServeur();
+
+        if (MODE_TEST && STRIPE_TEST_ACTIF) {
+            const bandeau = document.createElement('div');
+            bandeau.className = 'fixed bottom-0 inset-x-0 z-50 bg-amber-400 text-amber-950 text-center text-xs font-bold py-1.5';
+            bandeau.textContent = 'MODE TEST PAIEMENT ACTIVÉ (carte 4242 4242 4242 4242) — pour arrêter : ?stripe=off';
+            document.body.appendChild(bandeau);
+        }
 
         if (!PAIEMENT_ACTIF) {
             const btnPdf = document.getElementById('btn-telecharger-tout');
