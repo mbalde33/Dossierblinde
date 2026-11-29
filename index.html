@@ -586,7 +586,13 @@
 
         const paramsUrl = new URLSearchParams(window.location.search);
         // Test du paiement réservé au propriétaire : ouvrir le site avec ?stripe=test (reste actif dans l'onglet)
-        try { if (paramsUrl.get('stripe') === 'test') sessionStorage.setItem('dossierBlinde_stripe_test', '1'); } catch (e) { /* rien */ }
+        try {
+            if (paramsUrl.get('stripe') === 'test') {
+                sessionStorage.setItem('dossierBlinde_stripe_test', '1');
+                // Pendant la phase de test, on oublie le Pass de test pour pouvoir refaire le parcours de paiement
+                if (MODE_TEST) localStorage.removeItem('dossierBlinde_token');
+            }
+        } catch (e) { /* rien */ }
         const STRIPE_TEST_ACTIF = (function () { try { return sessionStorage.getItem('dossierBlinde_stripe_test') === '1'; } catch (e) { return false; } })();
         // Le paiement est demandé si le mode test est coupé, ou si le propriétaire teste le paiement
         const PAIEMENT_ACTIF = !MODE_TEST || STRIPE_TEST_ACTIF;
