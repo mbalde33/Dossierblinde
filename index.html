@@ -15,7 +15,7 @@
     <link rel="icon" href="/favicon.ico" sizes="any">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <title>DossierBlindé — Préparez vos papiers facilement</title>
-    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="/tailwind.js"></script>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
@@ -38,30 +38,30 @@
                 <div class="bg-blue-900 text-white p-2 rounded-lg">
                     <i class="fa-solid fa-shield-halved text-lg"></i>
                 </div>
-                <span class="font-extrabold text-xl tracking-tight text-blue-950">Dossier<span class="text-emerald-600">Blindé</span></span>
+                <span class="font-extrabold text-lg sm:text-xl tracking-tight text-blue-950 whitespace-nowrap">Dossier<span class="text-emerald-600">Blindé</span></span>
             </a>
             <div class="flex items-center space-x-2 sm:space-x-3">
                 <span id="badge-membre" class="hidden bg-emerald-100 text-emerald-900 text-[11px] font-extrabold px-2.5 py-1 rounded-full border border-emerald-300">
                     <i class="fa-solid fa-crown text-amber-500 mr-1"></i>PASS ACTIF
                 </span>
-                <button id="btn-nav-pass" onclick="ouvrirModalePaiement('upgrade')" class="text-[11px] sm:text-xs font-extrabold text-amber-950 bg-amber-300 hover:bg-amber-400 px-3 py-2 rounded-lg transition flex items-center gap-1.5 shadow-sm">
+                <button id="btn-nav-pass" onclick="ouvrirModalePaiement('upgrade')" class="text-[11px] sm:text-xs font-extrabold text-amber-950 bg-amber-300 hover:bg-amber-400 px-2.5 sm:px-3 py-2 rounded-lg transition flex items-center gap-1.5 shadow-sm whitespace-nowrap">
                     <i class="fa-solid fa-bolt"></i>
-                    <span id="label-essais-restants">10 essais gratuits</span>
+                    <span id="label-essais-restants">3 recherches</span>
                 </button>
-                <button onclick="ouvrirCoffreFort()" class="text-xs sm:text-sm font-semibold text-blue-900 bg-blue-50 hover:bg-blue-100 px-3.5 py-2 rounded-lg border border-blue-200 transition flex items-center gap-2">
+                <button onclick="ouvrirCoffreFort()" aria-label="Mes papiers" class="text-xs sm:text-sm font-semibold text-blue-900 bg-blue-50 hover:bg-blue-100 px-2.5 sm:px-3.5 py-2 rounded-lg border border-blue-200 transition flex items-center gap-1.5 sm:gap-2 whitespace-nowrap">
                     <i class="fa-solid fa-folder-open"></i>
-                    <span>Mes papiers (<span id="compteur-coffre">0</span>)</span>
+                    <span class="whitespace-nowrap"><span class="hidden sm:inline">Mes papiers </span>(<span id="compteur-coffre">0</span>)</span>
                 </button>
             </div>
         </div>
     </nav>
 
-    <div class="bg-emerald-950 text-emerald-100 text-xs py-2.5 px-4 text-center font-medium">
+    <div class="bg-emerald-950 text-emerald-100 text-xs py-2 px-4 text-center font-medium">
         <i class="fa-solid fa-lock text-emerald-400 mr-1.5"></i>
-        <strong>100 % Privé :</strong> Vos papiers restent sur votre appareil. Seule la photo d'un courrier, si vous choisissez de la faire lire, est envoyée à notre IA.
+        <strong>100 % privé :</strong> vos papiers restent sur votre téléphone.
     </div>
 
-    <header class="bg-white border-b border-slate-200 pt-7 pb-8 px-4">
+    <header class="bg-white border-b border-slate-200 pt-5 pb-5 sm:pt-7 sm:pb-8 px-4">
         <div class="max-w-3xl mx-auto text-center">
             <h1 class="text-2xl sm:text-4xl font-extrabold text-slate-900 tracking-tight mb-2">
                 Préparez votre dossier <span class="text-blue-900">sans oublier un seul papier.</span>
@@ -69,25 +69,23 @@
             <p class="text-xs sm:text-base text-slate-600 max-w-xl mx-auto">
                 Choisissez votre démarche, ajoutez vos photos ou PDF, puis téléchargez votre dossier complet en 1 clic.
             </p>
+            <p class="mt-3 inline-flex items-center gap-1.5 bg-emerald-50 border border-emerald-200 text-emerald-900 text-[11px] sm:text-xs font-bold px-3 py-1.5 rounded-full">
+                <i class="fa-solid fa-circle-check text-emerald-600"></i>
+                Gratuit pour préparer · 4,90 € pour télécharger le PDF
+            </p>
         </div>
     </header>
 
     <main class="max-w-3xl mx-auto px-4 py-6 space-y-6">
 
         <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6 space-y-4">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                <label for="recherche-demarche" class="block text-sm font-extrabold text-slate-900 uppercase tracking-wide">
-                    Quelle démarche voulez-vous faire ?
-                </label>
-                <button type="button" onclick="basculerAssistantIA()" class="text-xs font-bold text-blue-900 bg-blue-50 hover:bg-blue-100 border border-blue-200 px-3 py-1.5 rounded-lg transition flex items-center gap-1.5 self-start sm:self-auto">
-                    <i class="fa-solid fa-envelope-open-text text-emerald-600"></i>
-                    <span>Question sur un courrier</span>
-                </button>
-            </div>
+            <label for="recherche-demarche" class="block text-sm font-extrabold text-slate-900 uppercase tracking-wide">
+                Quelle démarche voulez-vous faire ?
+            </label>
 
             <div class="relative">
                 <i class="fa-solid fa-magnifying-glass text-slate-400 absolute left-3.5 top-3.5 text-sm"></i>
-                <input type="text" id="recherche-demarche" autocomplete="off" oninput="filtrerOuProposerDemarche()" onfocus="filtrerOuProposerDemarche()" onkeydown="gererToucheRecherche(event)" placeholder="Tapez le nom du dossier (ex: Surendettement, MDPH, HLM, Regroupement familial...)" class="w-full bg-slate-50 border-2 border-blue-900/25 focus:border-blue-900 text-slate-900 text-sm rounded-xl pl-10 pr-10 py-3 font-medium outline-none transition">
+                <input type="text" id="recherche-demarche" autocomplete="off" oninput="filtrerOuProposerDemarche()" onfocus="filtrerOuProposerDemarche()" onkeydown="gererToucheRecherche(event)" placeholder="Ex : surendettement, HLM, MDPH…" class="w-full bg-slate-50 border-2 border-blue-900/25 focus:border-blue-900 text-slate-900 text-sm rounded-xl pl-10 pr-10 py-3 font-medium outline-none transition">
                 <button type="button" id="btn-effacer-recherche" onclick="effacerRecherche()" class="hidden text-slate-400 hover:text-slate-700 absolute right-3.5 top-3.5 text-sm">
                     <i class="fa-solid fa-xmark"></i>
                 </button>
@@ -106,7 +104,7 @@
 
             <div>
                 <span class="block text-[11px] font-bold uppercase text-slate-400 mb-1.5">Ou choisissez dans la liste :</span>
-                <select id="select-dossier" onchange="chargerChecklist()" class="w-full bg-slate-50 border border-slate-300 focus:border-blue-900 text-slate-900 text-sm sm:text-base rounded-xl p-3.5 font-semibold outline-none transition">
+                <select id="select-dossier" onchange="chargerChecklist(); montrerListePapiers();" class="w-full bg-slate-50 border border-slate-300 focus:border-blue-900 text-slate-900 text-sm sm:text-base rounded-xl p-3.5 font-semibold outline-none transition">
                     <option value="loc_salarie">Louer un logement — Salarié (CDI / CDD)</option>
                     <option value="loc_indep">Louer un logement — Indépendant / Auto-entrepreneur</option>
                     <option value="loc_etudiant">Louer un logement — Étudiant / Alternant avec Garant</option>
@@ -135,6 +133,11 @@
                     <option value="dossier_recherche" class="hidden" id="option-dossier-recherche">Mon dossier sur-mesure</option>
                 </select>
             </div>
+
+            <button type="button" onclick="basculerAssistantIA()" class="w-full text-xs font-bold text-blue-900 bg-blue-50 hover:bg-blue-100 border border-blue-200 px-3 py-2.5 rounded-xl transition flex items-center justify-center gap-1.5">
+                <i class="fa-solid fa-envelope-open-text text-emerald-600"></i>
+                <span>Vous avez reçu un courrier ? Savoir quels papiers envoyer</span>
+            </button>
 
             <div id="bloc-assistant-ia" class="hidden mt-2 bg-blue-950 text-white rounded-xl p-4 sm:p-5 space-y-3">
                 <div class="flex items-start justify-between gap-2">
@@ -192,7 +195,7 @@
             <div class="bg-blue-950 text-white px-6 py-4 flex items-center justify-between">
                 <div>
                     <h2 id="titre-checklist-active" class="font-bold text-base sm:text-lg">Vos papiers à ajouter</h2>
-                    <p class="text-blue-200 text-xs">Cliquez sur « Photo / PDF » à droite de chaque papier</p>
+                    <p class="text-blue-200 text-xs">Appuyez sur « Photo » ou « Fichier » pour chaque papier</p>
                 </div>
                 <div class="text-right">
                     <span id="progression-texte" class="text-sm font-extrabold text-emerald-400">0 / 0 prêts</span>
@@ -300,6 +303,7 @@
         <a href="/legal.html#confidentialite" class="hover:text-blue-900 underline">Confidentialité</a>
         <a href="/legal.html#cgv" class="hover:text-blue-900 underline">CGV</a>
         <a href="#professionnels" class="hover:text-blue-900 underline">Professionnels</a>
+        <a href="#" onclick="document.getElementById('bandeau-mesure').classList.remove('hidden'); return false;" class="hover:text-blue-900 underline">Mesure d'audience</a>
     </footer>
 
     <div id="modal-paiement" class="hidden fixed inset-0 bg-slate-950/85 z-50 flex items-center justify-center p-4">
@@ -486,7 +490,7 @@
         // Prix affiché (doit être le même que le prix créé dans Stripe)
         const PRIX_PASS = '4,90 €';
         // Nombre de recherches IA gratuites (doit être égal à FREE_DIAGS côté serveur). Les scans, eux, sont gratuits et illimités.
-        const QUOTA_SCANS_GRATUITS = 10;
+        const QUOTA_SCANS_GRATUITS = 3;
         // Seuils du contrôle de netteté des photos (sur l'appareil). Plus haut = plus sévère.
         const SEUIL_NETTETE_REFUS = 20;
         const SEUIL_NETTETE_ALERTE = 60;
@@ -619,7 +623,11 @@
                 badgeMembre.classList.add('hidden');
                 btnNavPass.classList.remove('hidden');
                 const restants = Math.max(0, QUOTA_SCANS_GRATUITS - scansUtilises);
-                labelEssais.textContent = restants > 0 ? (restants + ' essai' + (restants > 1 ? 's' : '') + ' gratuit' + (restants > 1 ? 's' : '')) : 'Débloquer Pass';
+                if (restants > 0) {
+                    labelEssais.innerHTML = restants + ' recherche' + (restants > 1 ? 's' : '') + '<span class="hidden sm:inline"> IA gratuite' + (restants > 1 ? 's' : '') + '</span>';
+                } else {
+                    labelEssais.textContent = 'Débloquer Pass';
+                }
             }
         }
 
@@ -629,6 +637,12 @@
                 msg.textContent = "Ajouter vos papiers est gratuit ! Activez votre Pass pour télécharger votre dossier complet en un seul PDF protégé.";
             } else if (raison === 'courrier') {
                 msg.textContent = "Vous avez utilisé vos " + QUOTA_SCANS_GRATUITS + " recherches gratuites. Activez votre Pass pour continuer à poser vos questions.";
+            } else if (raison === 'upgrade') {
+                const restants = Math.max(0, QUOTA_SCANS_GRATUITS - scansUtilises);
+                msg.textContent = (restants > 0
+                    ? "Il vous reste " + restants + " recherche" + (restants > 1 ? 's' : '') + " gratuite" + (restants > 1 ? 's' : '') + " avec l'IA (dossier sur mesure ou courrier). "
+                    : "Vous avez utilisé vos recherches gratuites avec l'IA. ")
+                    + "Les dossiers de la liste sont toujours gratuits à préparer. Le Pass sert à télécharger votre dossier en PDF et à faire des recherches sans limite.";
             } else {
                 msg.textContent = "Vous avez utilisé vos " + QUOTA_SCANS_GRATUITS + " recherches gratuites. Activez votre Pass pour créer d'autres listes et télécharger votre dossier PDF.";
             }
@@ -1202,13 +1216,24 @@
             }
         }
 
+        // Fait défiler jusqu'à la liste des papiers (sinon, sur téléphone, on ne voit pas que la liste a changé)
+        function montrerListePapiers() {
+            const titre = document.getElementById('titre-checklist-active');
+            if (!titre) return;
+            const carte = titre.closest('.rounded-2xl') || titre;
+            setTimeout(function () {
+                const y = carte.getBoundingClientRect().top + window.scrollY - 72; // 72 = hauteur de la barre du haut
+                window.scrollTo({ top: y, behavior: 'smooth' });
+            }, 50);
+        }
+
         function selectionnerDossierRapide(idDossier) {
             const select = document.getElementById('select-dossier');
             select.value = idDossier;
             document.getElementById('liste-suggestions-instantanees').classList.add('hidden');
             document.getElementById('zone-proposition-recherche').classList.add('hidden');
             chargerChecklist();
-            document.getElementById('titre-checklist-active').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            montrerListePapiers();
         }
 
         function effacerRecherche() {
@@ -1258,7 +1283,7 @@
                     }
 
                     const optCustom = document.getElementById('option-dossier-recherche');
-                    optCustom.textContent = "Dossier complet : " + texte;
+                    optCustom.textContent = /^dossier\b/i.test(texte) ? texte.charAt(0).toUpperCase() + texte.slice(1) : "Dossier : " + texte;
                     optCustom.classList.remove('hidden');
 
                     const select = document.getElementById('select-dossier');
@@ -1273,7 +1298,7 @@
 
                     sauvegarderCoffre();
                     chargerChecklist();
-                    document.getElementById('titre-checklist-active').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                    montrerListePapiers();
                 } else {
                     alert(res.message || "Impossible de créer cette liste pour le moment.");
                 }
@@ -1694,14 +1719,10 @@
                             '<div id="status-' + cleCoffreCorrespondante + '" class="mt-2">' + badge + '</div>' +
                         '</div>' +
                     '</div>' +
-                    '<div class="flex items-center space-x-2 shrink-0 self-end sm:self-center">' +
+                    '<div class="flex items-center gap-1.5 shrink-0 self-end sm:self-center">' +
                         btnSuppr +
                         miniature +
-                        '<label class="cursor-pointer ' + btnCouleur + ' text-white text-xs font-bold px-3.5 py-2.5 rounded-xl transition flex items-center gap-2 shadow-sm">' +
-                            '<i class="fa-solid fa-camera"></i>' +
-                            '<span>' + btnLabel + '</span>' +
-                            '<input type="file" accept="image/*,application/pdf" class="hidden" data-cle="' + cleCoffreCorrespondante + '" data-titre="' + item.titre.replace(/"/g, '&quot;') + '" data-couleur="' + (item.couleur ? 'true' : 'false') + '" onchange="ouvrirStudioScanDepuisInput(this)">' +
-                        '</label>' +
+                        boutonsAjout(cleCoffreCorrespondante, item.titre, item.couleur, !!docSauvegarde, btnCouleur, false) +
                     '</div>' +
                 '</div>';
             }).join('');
@@ -1711,6 +1732,20 @@
             document.getElementById('barre-progression').style.width = pct + '%';
         }
 
+        // Deux boutons : « Photo » ouvre directement l'appareil photo, « Fichier » ouvre la galerie ou les fichiers (PDF)
+        function boutonsAjout(cle, titre, couleur, dejaFait, btnCouleur, petit) {
+            const taille = petit ? 'text-[11px] px-3 py-2 rounded-lg' : 'text-xs px-3.5 py-2.5 rounded-xl';
+            const attrs = ' class="hidden" data-cle="' + cle + '" data-titre="' + titre.replace(/"/g, '&quot;') + '" data-couleur="' + (couleur ? 'true' : 'false') + '" onchange="ouvrirStudioScanDepuisInput(this)"';
+            return '<label class="cursor-pointer ' + btnCouleur + ' text-white ' + taille + ' font-bold transition flex items-center gap-1.5 shadow-sm whitespace-nowrap">' +
+                    '<i class="fa-solid fa-camera"></i><span>' + (dejaFait ? 'Refaire' : 'Photo') + '</span>' +
+                    '<input type="file" accept="image/*" capture="environment"' + attrs + '>' +
+                '</label>' +
+                '<label class="cursor-pointer bg-white hover:bg-slate-100 text-blue-900 border border-blue-200 ' + taille + ' font-bold transition flex items-center gap-1.5 whitespace-nowrap" title="Choisir une photo ou un PDF déjà enregistré">' +
+                    '<i class="fa-solid fa-folder-open"></i><span>Fichier</span>' +
+                    '<input type="file" accept="image/*,application/pdf"' + attrs + '>' +
+                '</label>';
+        }
+
         function renderBlocFace(cleId, titreIA, labelFace, docFace, estValide, garderCouleur) {
             const bordure = docFace ? (estValide ? 'border-emerald-200 bg-emerald-50/30' : 'border-red-200 bg-red-50/30') : 'border-slate-200 bg-white';
             const btnCouleur = (docFace && !estValide) ? 'bg-red-600 hover:bg-red-700' : 'bg-blue-900 hover:bg-blue-800';
@@ -1718,18 +1753,14 @@
             const miniature = docFace
                 ? '<img src="' + docFace.image + '" class="w-9 h-9 object-contain bg-white rounded border border-slate-300 cursor-pointer" onclick="ouvrirCoffreFort()">'
                 : '';
-            const badge = docFace ? renderBadgeIA(docFace) : '<span class="text-[11px] text-slate-400">Photo à la lumière ou fichier PDF</span>';
+            const badge = docFace ? renderBadgeIA(docFace) : '<span class="text-[11px] text-slate-400">« Photo » pour photographier, « Fichier » pour un PDF ou une photo déjà prise</span>';
 
             return '<div class="border ' + bordure + ' rounded-xl p-3.5 flex flex-col justify-between gap-2.5">' +
-                '<div class="flex items-center justify-between gap-2">' +
+                '<div class="flex flex-wrap items-center justify-between gap-2">' +
                     '<span class="text-xs font-extrabold text-slate-800">' + labelFace + '</span>' +
-                    '<div class="flex items-center gap-2">' +
+                    '<div class="flex items-center gap-1.5">' +
                         miniature +
-                        '<label class="cursor-pointer ' + btnCouleur + ' text-white text-[11px] font-bold px-3 py-2 rounded-lg transition flex items-center gap-1.5 shadow-sm">' +
-                            '<i class="fa-solid fa-camera"></i>' +
-                            '<span>' + btnLabel + '</span>' +
-                            '<input type="file" accept="image/*,application/pdf" class="hidden" data-cle="' + cleId + '" data-titre="' + titreIA.replace(/"/g, '&quot;') + '" data-couleur="' + (garderCouleur ? 'true' : 'false') + '" onchange="ouvrirStudioScanDepuisInput(this)">' +
-                        '</label>' +
+                        boutonsAjout(cleId, titreIA, garderCouleur, !!docFace, btnCouleur, true) +
                     '</div>' +
                 '</div>' +
                 '<div id="status-' + cleId + '">' + badge + '</div>' +
@@ -1937,7 +1968,62 @@
             });
         }
 
+        // Détection de la feuille : compare chaque point à la couleur du fond (bords de la photo)
+        // et à la couleur de la feuille (centre). Marche aussi sur une table claire.
         function detecterZoneDocument(canvas) {
+            const zone = detecterZoneParContraste(canvas);
+            return zone || detecterZoneParLuminosite(canvas);
+        }
+
+        function detecterZoneParContraste(canvas) {
+            const w = canvas.width, h = canvas.height;
+            if (w < 40 || h < 40) return null;
+            const data = canvas.getContext('2d').getImageData(0, 0, w, h).data;
+            const pas = Math.max(2, Math.round(Math.min(w, h) / 300));
+            function moyenne(x0, y0, x1, y1) {
+                let r = 0, g = 0, b = 0, n = 0;
+                for (let y = y0; y < y1; y += pas) for (let x = x0; x < x1; x += pas) {
+                    const i = (y * w + x) * 4; r += data[i]; g += data[i + 1]; b += data[i + 2]; n++;
+                }
+                return n ? [r / n, g / n, b / n] : [0, 0, 0];
+            }
+            const bx = Math.max(2, Math.round(w * 0.03)), by = Math.max(2, Math.round(h * 0.03));
+            const bords = [moyenne(0, 0, w, by), moyenne(0, h - by, w, h), moyenne(0, 0, bx, h), moyenne(w - bx, 0, w, h)];
+            const fond = [0, 1, 2].map(function (k) { return (bords[0][k] + bords[1][k] + bords[2][k] + bords[3][k]) / 4; });
+            // couleur de la feuille = moyenne des points les plus clairs du centre (on ignore le texte)
+            const echantillons = [];
+            for (let y = Math.floor(h * 0.3); y < Math.floor(h * 0.7); y += pas) for (let x = Math.floor(w * 0.3); x < Math.floor(w * 0.7); x += pas) {
+                const i = (y * w + x) * 4; echantillons.push([data[i], data[i + 1], data[i + 2], data[i] + data[i + 1] + data[i + 2]]);
+            }
+            echantillons.sort(function (p, q) { return q[3] - p[3]; });
+            const moitie = echantillons.slice(0, Math.max(1, Math.floor(echantillons.length / 2)));
+            const feuille = [0, 1, 2].map(function (k) { return moitie.reduce(function (t, e) { return t + e[k]; }, 0) / moitie.length; });
+            function dist(a, r, g, b) { return Math.abs(a[0] - r) + Math.abs(a[1] - g) + Math.abs(a[2] - b); }
+            if (dist(fond, feuille[0], feuille[1], feuille[2]) < 45) return null; // fond et feuille trop proches : on ne devine pas
+
+            const lignes = new Array(h).fill(0), colonnes = new Array(w).fill(0);
+            let nbX = 0, nbY = 0;
+            for (let y = 0; y < h; y += pas) {
+                nbY++;
+                for (let x = 0; x < w; x += pas) {
+                    const i = (y * w + x) * 4;
+                    const r = data[i], g = data[i + 1], b = data[i + 2];
+                    if (dist(feuille, r, g, b) < dist(fond, r, g, b)) { lignes[y]++; colonnes[x]++; }
+                }
+            }
+            nbX = Math.ceil(w / pas);
+            let minY = -1, maxY = -1, minX = -1, maxX = -1;
+            for (let y = 0; y < h; y += pas) if (lignes[y] >= nbX * 0.25) { if (minY < 0) minY = y; maxY = y; }
+            for (let x = 0; x < w; x += pas) if (colonnes[x] >= nbY * 0.25) { if (minX < 0) minX = x; maxX = x; }
+            if (minX < 0 || minY < 0 || (maxX - minX) < w * 0.25 || (maxY - minY) < h * 0.25) return null;
+            // si la « feuille » touche tous les bords, c'est qu'il n'y a pas de fond visible
+            if (minX <= pas && minY <= pas && maxX >= w - 2 * pas && maxY >= h - 2 * pas) return { x: 0, y: 0, w: w, h: h };
+            const mx = Math.round((maxX - minX) * 0.015), my = Math.round((maxY - minY) * 0.015);
+            const x0 = Math.max(0, minX - mx), y0 = Math.max(0, minY - my);
+            return { x: x0, y: y0, w: Math.min(w - x0, maxX - minX + 2 * mx + pas), h: Math.min(h - y0, maxY - minY + 2 * my + pas) };
+        }
+
+        function detecterZoneParLuminosite(canvas) {
             const w = canvas.width;
             const h = canvas.height;
             const ctx = canvas.getContext('2d');
@@ -3105,10 +3191,57 @@
             b.type = 'button';
             b.id = 'bouton-aide';
             b.setAttribute('aria-label', "Besoin d'aide ?");
-            b.className = 'fixed bottom-4 right-4 z-40 bg-blue-900 hover:bg-blue-800 text-white rounded-full shadow-lg px-4 py-3 text-xs font-extrabold flex items-center gap-1.5';
-            b.innerHTML = '<i class="fa-solid fa-circle-question text-emerald-400"></i><span>Aide</span>';
+            b.className = 'fixed bottom-4 right-4 z-40 bg-blue-900 hover:bg-blue-800 text-white rounded-full shadow-lg px-3.5 py-3 sm:px-4 text-xs font-extrabold flex items-center gap-1.5 opacity-90';
+            b.innerHTML = '<i class="fa-solid fa-circle-question text-emerald-400 text-base sm:text-xs"></i><span class="hidden sm:inline">Aide</span>';
             b.addEventListener('click', ouvrirAide);
             document.body.appendChild(b);
+        })();
+    </script>
+    <!-- ===== Mesure d'audience Microsoft Clarity (uniquement avec l'accord du visiteur) ===== -->
+    <div id="bandeau-mesure" class="hidden fixed bottom-3 inset-x-3 sm:inset-x-auto sm:right-4 sm:max-w-sm z-[60] bg-white border border-slate-300 rounded-2xl shadow-xl p-4 text-sm text-slate-800">
+        <p class="font-bold text-blue-950 mb-1">Nous aider à améliorer le site ?</p>
+        <p class="text-xs text-slate-600">Avec votre accord, nous mesurons de façon anonyme comment le site est utilisé (clics, pages). <strong>Vos papiers, photos et textes sont toujours masqués</strong> et ne sont jamais enregistrés. <a href="/legal.html#confidentialite" class="underline">En savoir plus</a></p>
+        <div class="flex gap-2 mt-3">
+            <button type="button" onclick="choixMesure(false)" class="w-1/2 bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs py-2.5 rounded-xl">Refuser</button>
+            <button type="button" onclick="choixMesure(true)" class="w-1/2 bg-blue-900 hover:bg-blue-800 text-white font-bold text-xs py-2.5 rounded-xl">Accepter</button>
+        </div>
+    </div>
+    <script>
+        // 👉 Collez ici l'identifiant de votre projet Clarity (clarity.microsoft.com > Settings > Overview > Project ID)
+        const CLARITY_ID = "";
+
+        // Masque tout ce qui peut contenir une donnée personnelle : images, dessins, champs de saisie
+        function masquerPourClarity(racine) {
+            (racine.querySelectorAll ? racine.querySelectorAll('img, canvas, video, input, textarea, select, [data-cle]') : []).forEach(function (el) {
+                el.setAttribute('data-clarity-mask', 'true');
+            });
+        }
+        function demarrerClarity() {
+            if (!CLARITY_ID || window.clarity) return;
+            ['modal-scanner', 'modal-coffre', 'zone-impression-pdf', 'apercu-dossier-final', 'checklist-container', 'label-courrier-joint']
+                .forEach(function (id) { const el = document.getElementById(id); if (el) el.setAttribute('data-clarity-mask', 'true'); });
+            masquerPourClarity(document);
+            new MutationObserver(function (muts) {
+                muts.forEach(function (m) { m.addedNodes.forEach(function (n) { if (n.nodeType === 1) { if (/^(IMG|CANVAS|VIDEO|INPUT|TEXTAREA|SELECT)$/.test(n.tagName)) n.setAttribute('data-clarity-mask', 'true'); masquerPourClarity(n); } }); });
+            }).observe(document.body, { childList: true, subtree: true });
+            (function (c, l, a, r, i, t, y) {
+                c[a] = c[a] || function () { (c[a].q = c[a].q || []).push(arguments); };
+                t = l.createElement(r); t.async = 1; t.src = "https://www.clarity.ms/tag/" + i;
+                y = l.getElementsByTagName(r)[0]; y.parentNode.insertBefore(t, y);
+            })(window, document, "clarity", "script", CLARITY_ID);
+        }
+        function choixMesure(ok) {
+            try { localStorage.setItem('dossierBlinde_mesure', ok ? 'oui' : 'non'); localStorage.setItem('dossierBlinde_mesure_date', String(Date.now())); } catch (e) { /* rien */ }
+            document.getElementById('bandeau-mesure').classList.add('hidden');
+            if (ok) demarrerClarity();
+        }
+        (function () {
+            if (!CLARITY_ID) return; // tant que l'identifiant n'est pas collé, rien ne se passe
+            let choix = null, date = 0;
+            try { choix = localStorage.getItem('dossierBlinde_mesure'); date = parseInt(localStorage.getItem('dossierBlinde_mesure_date') || '0', 10); } catch (e) { /* rien */ }
+            const expire = Date.now() - date > 180 * 24 * 3600 * 1000; // on redemande après 6 mois
+            if (choix === 'oui' && !expire) demarrerClarity();
+            else if (choix !== 'non' || expire) document.getElementById('bandeau-mesure').classList.remove('hidden');
         })();
     </script>
 </body>
