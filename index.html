@@ -261,6 +261,7 @@
                         <i class="fa-solid fa-circle-check mr-1.5"></i>Votre fichier PDF a été créé !
                     </p>
                     <p class="text-xs text-slate-500">Vous pouvez le retélécharger ou l'imprimer ci-dessous :</p>
+                    <div id="info-taille-pdf" class="mt-1.5"></div>
                 </div>
                 <div class="flex flex-wrap items-center gap-2">
                     <button type="button" id="btn-telecharger-pdf-direct" onclick="telechargerFichierPDFDirect()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs px-4 py-2.5 rounded-xl transition shadow flex items-center gap-1.5">
@@ -2683,15 +2684,17 @@
             document.getElementById('apercu-dossier-final').scrollIntoView({ behavior: 'smooth' });
         }
 
-        function fusionnerImageAvecFiligrane(imageSrc, texteFiligrane, avecFiligrane) {
+        function fusionnerImageAvecFiligrane(imageSrc, texteFiligrane, avecFiligrane, leger) {
             return new Promise(function(resolve) {
                 const img = new Image();
                 img.onload = function() {
                     const canvas = document.createElement('canvas');
-                    canvas.width = img.width;
-                    canvas.height = img.height;
+                    // Version allégée : image plus petite (reste lisible), pour les sites qui limitent la taille
+                    const echelle = leger ? Math.min(1, 1000 / Math.max(img.width, img.height)) : 1;
+                    canvas.width = Math.round(img.width * echelle);
+                    canvas.height = Math.round(img.height * echelle);
                     const ctx = canvas.getContext('2d');
-                    ctx.drawImage(img, 0, 0);
+                    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
 
                     if (avecFiligrane) {
                         ctx.save();
@@ -2712,7 +2715,7 @@
                     }
 
                     resolve({
-                        dataUrl: canvas.toDataURL('image/jpeg', 0.86),
+                        dataUrl: canvas.toDataURL('image/jpeg', leger ? 0.6 : 0.86),
                         width: canvas.width,
                         height: canvas.height
                     });
@@ -2721,7 +2724,8 @@
             });
         }
 
-        async function telechargerFichierPDFDirect() {
+        async function telechargerFichierPDFDirect(leger) {
+            leger = leger === true;
             if (!window.jspdf || !window.jspdf.jsPDF) {
                 window.print();
                 return;
@@ -2754,7 +2758,7 @@
                     pdf.text(dernierNomDossier + ' • Préparé le ' + doc.dateAjout, 14, 19);
 
                     const texteFiligrane = 'DOCUMENT PROTÉGÉ • ' + dernierMentionDest + ' • ' + new Date().toLocaleDateString('fr-FR');
-                    const imgPrete = await fusionnerImageAvecFiligrane(doc.image, texteFiligrane, dernierActiverFiligrane);
+                    const imgPrete = await fusionnerImageAvecFiligrane(doc.image, texteFiligrane, dernierActiverFiligrane, leger);
 
                     const maxW = pageW - 28;
                     const maxH = pageH - 34;
@@ -2767,8 +2771,11 @@
                     pdf.addImage(imgPrete.dataUrl, 'JPEG', posX, posY, drawW, drawH);
                 }
 
-                const nomFichier = 'DossierBlinde_' + new Date().toISOString().slice(0, 10) + '.pdf';
+                const nomFichier = 'DossierBlinde_' + new Date().toISOString().slice(0, 10) + (leger ? '_allege' : '') + '.pdf';
+                let taille = 0;
+                try { taille = pdf.output('blob').size; } catch (e) { /* taille inconnue */ }
                 pdf.save(nomFichier);
+                afficherTaillePdf(taille, leger, dernierDocsDossierGenere.length);
             } catch (err) {
                 alert("Erreur lors de la création du PDF : " + err.message);
             } finally {
@@ -2777,6 +2784,37 @@
                     btnMain.innerHTML = '<i class="fa-solid fa-file-arrow-down text-lg"></i><span>Télécharger mon dossier complet en PDF</span>';
                 }
                 if (btnApercu) btnApercu.disabled = false;
+            }
+        }
+
+        // Affiche la taille du PDF et propose une version allégée si le fichier est lourd
+        const LIMITE_PDF_MO = 5;
+        function afficherTaillePdf(octets, leger, nbPages) {
+            const zone = document.getElementById('info-taille-pdf');
+            if (!zone || !octets) return;
+            const mo = octets / (1024 * 1024);
+            const txtTaille = (mo < 1 ? Math.max(1, Math.round(octets / 1024)) + ' Ko' : mo.toFixed(1).replace('.', ',') + ' Mo');
+            zone.innerHTML = '';
+            const ligne = document.createElement('p');
+            ligne.className = 'text-xs font-bold ' + (mo > LIMITE_PDF_MO ? 'text-amber-800' : 'text-slate-600');
+            ligne.textContent = (leger ? 'Version allégée : ' : 'Taille du fichier : ') + txtTaille + ' (' + nbPages + ' page' + (nbPages > 1 ? 's' : '') + ')';
+            zone.appendChild(ligne);
+            if (mo > LIMITE_PDF_MO && !leger) {
+                const conseil = document.createElement('p');
+                conseil.className = 'text-xs text-amber-900 bg-amber-50 border border-amber-200 rounded-lg p-2 mt-1.5';
+                conseil.textContent = "Certains sites ou boîtes mail refusent les fichiers de plus de " + LIMITE_PDF_MO + " Mo. Si votre envoi est refusé, téléchargez la version allégée (plus légère, toujours lisible).";
+                const b = document.createElement('button');
+                b.type = 'button';
+                b.className = 'mt-2 bg-amber-500 hover:bg-amber-600 text-amber-950 font-extrabold text-xs px-4 py-2.5 rounded-xl';
+                b.innerHTML = '<i class="fa-solid fa-feather mr-1.5"></i>Télécharger une version allégée';
+                b.addEventListener('click', function () { telechargerFichierPDFDirect(true); });
+                zone.appendChild(conseil);
+                zone.appendChild(b);
+            } else if (mo > LIMITE_PDF_MO && leger) {
+                const conseil = document.createElement('p');
+                conseil.className = 'text-xs text-amber-900 bg-amber-50 border border-amber-200 rounded-lg p-2 mt-1.5';
+                conseil.textContent = "Le dossier reste lourd car il contient beaucoup de pages. Si le site le refuse encore, envoyez vos papiers en plusieurs fois, ou demandez à l'organisme comment les transmettre (mail, dépôt sur place…).";
+                zone.appendChild(conseil);
             }
         }
 
