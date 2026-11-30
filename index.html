@@ -50,7 +50,7 @@
             </a>
             <div class="flex items-center space-x-2 sm:space-x-3">
                 <span id="badge-membre" class="hidden bg-emerald-100 text-emerald-900 text-[11px] font-extrabold px-2.5 py-1 rounded-full border border-emerald-300">
-                    <i class="fa-solid fa-crown text-amber-500 mr-1"></i>PASS ACTIF
+                    <i class="fa-solid fa-circle-check text-emerald-600 mr-1"></i>DOSSIER PAYÉ
                 </span>
                 <button id="btn-nav-pass" onclick="ouvrirModalePaiement('upgrade')" class="text-[11px] sm:text-xs font-extrabold text-amber-950 bg-amber-300 hover:bg-amber-400 px-2.5 sm:px-3 py-2 rounded-lg transition flex items-center gap-1.5 shadow-sm whitespace-nowrap">
                     <i class="fa-solid fa-bolt"></i>
@@ -322,7 +322,7 @@
             <div class="bg-blue-950 text-white px-6 py-4 flex items-center justify-between">
                 <div class="flex items-center gap-2">
                     <i class="fa-solid fa-shield-halved text-emerald-400 text-lg"></i>
-                    <h3 class="font-extrabold text-base sm:text-lg">Débloquez DossierBlindé</h3>
+                    <h3 class="font-extrabold text-base sm:text-lg">Téléchargez votre dossier</h3>
                 </div>
                 <button onclick="fermerModalePaiement()" class="text-slate-300 hover:text-white text-xl">
                     <i class="fa-solid fa-xmark"></i>
@@ -331,25 +331,25 @@
 
             <div class="p-6 space-y-4">
                 <div id="message-contexte-paiement" class="bg-amber-50 border border-amber-300 text-amber-950 text-xs font-semibold p-3.5 rounded-xl">
-                    Vous avez utilisé vos recherches gratuites. Activez votre Pass pour continuer et télécharger votre dossier PDF protégé.
+                    Préparer votre dossier est gratuit. Pour le télécharger en PDF protégé, c'est 4,90 €.
                 </div>
 
                 <ul class="space-y-2 text-xs text-slate-700 font-medium">
-                    <li class="flex items-center gap-2"><i class="fa-solid fa-circle-check text-emerald-600"></i><span>Listes de papiers sur mesure pour toutes vos démarches</span></li>
-                    <li class="flex items-center gap-2"><i class="fa-solid fa-circle-check text-emerald-600"></i><span>Aide pour savoir quels papiers envoyer suite à un courrier</span></li>
-                    <li class="flex items-center gap-2"><i class="fa-solid fa-circle-check text-emerald-600"></i><span>Téléchargement direct du dossier PDF complet protégé</span></li>
+                    <li class="flex items-center gap-2"><i class="fa-solid fa-circle-check text-emerald-600"></i><span>Ce dossier en un seul PDF protégé par filigrane</span></li>
+                    <li class="flex items-center gap-2"><i class="fa-solid fa-circle-check text-emerald-600"></i><span>Retéléchargeable autant de fois que besoin pendant 14 jours</span></li>
+                    <li class="flex items-center gap-2"><i class="fa-solid fa-circle-check text-emerald-600"></i><span>Recherches et lecture de courriers sans limite pendant 14 jours</span></li>
                 </ul>
 
                 <div id="zone-achat" class="pt-2 space-y-3">
                     <div class="border-2 border-blue-900 rounded-xl p-4">
                         <span class="text-[10px] font-extrabold uppercase text-slate-500">Paiement unique · sans abonnement</span>
-                        <h4 class="font-extrabold text-slate-900 text-base mt-0.5">Pass 1 Dossier</h4>
+                        <h4 class="font-extrabold text-slate-900 text-base mt-0.5">Ce dossier</h4>
                         <p class="text-2xl font-extrabold text-blue-950 my-1"><span class="prix-pass">4,90 €</span> <span class="text-xs font-normal text-slate-500">une fois</span></p>
-                        <p class="text-[11px] text-slate-500">Accès pendant 14 jours : votre dossier complet en PDF protégé et des recherches sans limite.</p>
+                        <p class="text-[11px] text-slate-500">Un paiement = un dossier. Pour un autre dossier, un nouveau paiement sera demandé.</p>
                     </div>
                     <label class="flex items-start gap-2 text-[11px] text-slate-700 cursor-pointer">
                         <input type="checkbox" id="case-renonciation" onchange="majBoutonPayer()" class="mt-0.5 w-4 h-4 shrink-0">
-                        <span>Je demande l'accès immédiat au Pass et je reconnais perdre mon droit de rétractation une fois l'accès fourni. J'accepte les <a href="/legal.html#cgv" target="_blank" rel="noopener" class="underline text-blue-900">conditions de vente</a>.</span>
+                        <span>Je demande l'accès immédiat à mon dossier et je reconnais perdre mon droit de rétractation une fois l'accès fourni. J'accepte les <a href="/legal.html#cgv" target="_blank" rel="noopener" class="underline text-blue-900">conditions de vente</a>.</span>
                     </label>
                     <button type="button" id="btn-payer" onclick="lancerPaiement()" disabled class="w-full bg-blue-900 hover:bg-blue-800 text-white font-extrabold text-sm py-3 rounded-xl transition opacity-40">
                         Payer <span class="prix-pass">4,90 €</span> avec Stripe
@@ -562,14 +562,47 @@
                 if (r.ok && j.ok && j.token) {
                     localStorage.setItem('dossierBlinde_token', j.token);
                     estPremium = true;
+                    let cle = '';
+                    try { cle = localStorage.getItem('dossierBlinde_dossier_en_paiement') || ''; localStorage.removeItem('dossierBlinde_dossier_en_paiement'); } catch (e) { /* rien */ }
+                    marquerDossierPaye(cle);
                     mettreAJourStatutAbonnement();
-                    alert('Paiement confirmé ! Votre Pass DossierBlindé est activé.');
+                    alert("Paiement confirmé ! Votre dossier est débloqué : appuyez sur « Télécharger mon dossier complet en PDF ».");
                 } else {
                     alert((j.message || 'Activation impossible.') + ' Si vous avez été débité, contactez-nous avec le bouton « Aide ».');
                 }
             } catch (e) {
                 alert("Activation impossible pour le moment. Rechargez la page. Si le problème continue, contactez-nous avec le bouton « Aide ».");
             }
+        }
+
+        // ===== Un paiement = un dossier =====
+        // Identifiant du dossier affiché (les dossiers sur mesure / courrier sont distingués par leur nom)
+        function cleDossierCourant() {
+            const sel = document.getElementById('select-dossier');
+            if (!sel) return '';
+            const v = sel.value;
+            if (v === 'dossier_recherche' || v === 'dossier_courrier') {
+                return v + ':' + sansAccents((sel.options[sel.selectedIndex] || {}).text || '').slice(0, 80);
+            }
+            return v;
+        }
+        const DUREE_DOSSIER_PAYE = 14 * 86400000; // un dossier payé reste retéléchargeable 14 jours
+        function lireDossiersPayes() {
+            let m = {};
+            try { m = JSON.parse(localStorage.getItem('dossierBlinde_dossiers_payes') || '{}') || {}; } catch (e) { m = {}; }
+            const maintenant = Date.now(); let change = false;
+            Object.keys(m).forEach(function (k) { if (!(m[k] > maintenant)) { delete m[k]; change = true; } });
+            if (change) { try { localStorage.setItem('dossierBlinde_dossiers_payes', JSON.stringify(m)); } catch (e) { /* rien */ } }
+            return m;
+        }
+        function marquerDossierPaye(cle) {
+            if (!cle) return;
+            const m = lireDossiersPayes();
+            m[cle] = Date.now() + DUREE_DOSSIER_PAYE;
+            try { localStorage.setItem('dossierBlinde_dossiers_payes', JSON.stringify(m)); } catch (e) { /* rien */ }
+        }
+        function dossierCourantPaye() {
+            return estPremium && !!lireDossiersPayes()[cleDossierCourant()];
         }
 
         function majBoutonPayer() {
@@ -584,6 +617,7 @@
             const err = document.getElementById('erreur-paiement');
             err.classList.add('hidden');
             if (!document.getElementById('case-renonciation').checked) return;
+            try { localStorage.setItem('dossierBlinde_dossier_en_paiement', cleDossierCourant()); } catch (e) { /* rien */ }
             btn.disabled = true;
             btn.textContent = 'Redirection vers le paiement…';
             try {
@@ -608,6 +642,7 @@
             if (demandeTest === 'test') {
                 localStorage.setItem('dossierBlinde_stripe_test', '1');
                 localStorage.removeItem('dossierBlinde_token'); // on oublie le Pass sur cet appareil pour refaire le paiement
+                localStorage.removeItem('dossierBlinde_dossiers_payes');
             } else if (demandeTest === 'off') {
                 localStorage.removeItem('dossierBlinde_stripe_test');
             }
@@ -627,9 +662,13 @@
             const btnNavPass = document.getElementById('btn-nav-pass');
             const labelEssais = document.getElementById('label-essais-restants');
 
-            if (estPremium) {
+            if (estPremium && (dossierCourantPaye() || !PAIEMENT_ACTIF)) {
                 badgeMembre.classList.remove('hidden');
                 btnNavPass.classList.add('hidden');
+            } else if (estPremium) {
+                badgeMembre.classList.add('hidden');
+                btnNavPass.classList.remove('hidden');
+                labelEssais.innerHTML = 'Illimité<span class="hidden sm:inline"> (recherches)</span>';
             } else {
                 badgeMembre.classList.add('hidden');
                 btnNavPass.classList.remove('hidden');
@@ -637,7 +676,7 @@
                 if (restants > 0) {
                     labelEssais.innerHTML = restants + ' recherche' + (restants > 1 ? 's' : '') + '<span class="hidden sm:inline"> IA gratuite' + (restants > 1 ? 's' : '') + '</span>';
                 } else {
-                    labelEssais.textContent = 'Débloquer Pass';
+                    labelEssais.textContent = 'Débloquer';
                 }
             }
         }
@@ -645,17 +684,19 @@
         function ouvrirModalePaiement(raison) {
             const msg = document.getElementById('message-contexte-paiement');
             if (raison === 'pdf') {
-                msg.textContent = "Ajouter vos papiers est gratuit ! Activez votre Pass pour télécharger votre dossier complet en un seul PDF protégé.";
+                msg.textContent = "Préparer votre dossier est gratuit ! Pour télécharger ce dossier en un seul PDF protégé, c'est 4,90 €.";
+            } else if (raison === 'autre-dossier') {
+                msg.textContent = "Vous avez déjà payé un autre dossier. Chaque dossier se paie séparément : 4,90 € pour télécharger celui-ci.";
             } else if (raison === 'courrier') {
-                msg.textContent = "Vous avez utilisé vos " + QUOTA_SCANS_GRATUITS + " recherches gratuites. Activez votre Pass pour continuer à poser vos questions.";
+                msg.textContent = "Vous avez utilisé vos " + QUOTA_SCANS_GRATUITS + " recherches gratuites. Payez votre dossier (4,90 €) pour continuer à poser vos questions sans limite.";
             } else if (raison === 'upgrade') {
                 const restants = Math.max(0, QUOTA_SCANS_GRATUITS - scansUtilises);
                 msg.textContent = (restants > 0
                     ? "Il vous reste " + restants + " recherche" + (restants > 1 ? 's' : '') + " gratuite" + (restants > 1 ? 's' : '') + " avec l'IA (dossier sur mesure ou courrier). "
                     : "Vous avez utilisé vos recherches gratuites avec l'IA. ")
-                    + "Les dossiers de la liste sont toujours gratuits à préparer. Le Pass sert à télécharger votre dossier en PDF et à faire des recherches sans limite.";
+                    + "Les dossiers de la liste sont toujours gratuits à préparer. Payer un dossier (4,90 €) permet de le télécharger en PDF et donne des recherches sans limite pendant 14 jours.";
             } else {
-                msg.textContent = "Vous avez utilisé vos " + QUOTA_SCANS_GRATUITS + " recherches gratuites. Activez votre Pass pour créer d'autres listes et télécharger votre dossier PDF.";
+                msg.textContent = "Vous avez utilisé vos " + QUOTA_SCANS_GRATUITS + " recherches gratuites. Payez votre dossier (4,90 €) pour créer d'autres listes et le télécharger en PDF.";
             }
             document.getElementById('zone-achat').classList.toggle('hidden', !PAIEMENT_ACTIF);
             if (!PAIEMENT_ACTIF) {
@@ -1628,6 +1669,7 @@
             const selectEl = document.getElementById('select-dossier');
             const type = selectEl.value;
             memoriserSelection();
+            try { mettreAJourStatutAbonnement(); } catch (e) { /* au démarrage */ }
             // Sécurité : aucun texte (IA ou tapé) ne peut contenir de balise HTML
             const liste = obtenirListeCompleteDossier(type).map(function (it) {
                 return Object.assign({}, it, { titre: sansBalises(it.titre), info: sansBalises(it.info) });
@@ -2620,8 +2662,8 @@
         }
 
         async function assemblerEtTelechargerTout() {
-            if (!estPremium && PAIEMENT_ACTIF) {
-                ouvrirModalePaiement('pdf');
+            if (PAIEMENT_ACTIF && !dossierCourantPaye()) {
+                ouvrirModalePaiement(estPremium ? 'autre-dossier' : 'pdf');
                 return;
             }
 
