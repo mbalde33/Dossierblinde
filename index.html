@@ -262,6 +262,7 @@
                     </p>
                     <p class="text-xs text-slate-500">Vous pouvez le retélécharger ou l'imprimer ci-dessous :</p>
                     <div id="info-taille-pdf" class="mt-1.5"></div>
+                    <div id="conseil-organisme" class="mt-2"></div>
                 </div>
                 <div class="flex flex-wrap items-center gap-2">
                     <button type="button" id="btn-telecharger-pdf-direct" onclick="telechargerFichierPDFDirect()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs px-4 py-2.5 rounded-xl transition shadow flex items-center gap-1.5">
@@ -1745,7 +1746,7 @@
                                 '</div>' +
                             '</div>' +
                             '<div class="pl-0 sm:pl-8">' +
-                                renderBlocFace('domicile', 'Justificatif de domicile (- de 3 mois)', 'Votre facture ou quittance récente', docDom, okDom, false) +
+                                renderBlocFace('domicile', 'Justificatif de domicile (moins de 3 mois)', 'Votre facture ou quittance récente', docDom, okDom, false) +
                             '</div>' +
                         '</div>';
                     } else {
@@ -1788,7 +1789,7 @@
                                 '</div>' +
                             '</div>' +
                             '<div class="space-y-3 pl-0 sm:pl-8">' +
-                                renderBlocFace('domicile', 'Justificatif de domicile de l\'hébergeur (- de 3 mois)', '1. Sa facture récente (moins de 3 mois)', docDom, okDom, false) +
+                                renderBlocFace('domicile', 'Justificatif de domicile de l\'hébergeur (moins de 3 mois)', '1. Sa facture récente (moins de 3 mois)', docDom, okDom, false) +
                                 renderBlocFace('heb_attestation', 'Attestation d\'hébergement datée et signée par l\'hébergeur', '2. Sa lettre d\'hébergement signée et datée', docAttest, okAttest, false) +
                                 '<div class="border border-slate-200 bg-slate-100/70 rounded-xl p-3.5">' +
                                     '<p class="text-xs font-extrabold text-slate-800">3. Sa pièce d\'identité</p>' +
@@ -2668,9 +2669,9 @@
                     : '';
 
                 return '<div class="page-a4-scan border border-slate-300 rounded-xl p-4 bg-white shadow-sm relative overflow-hidden">' +
-                    '<div class="flex justify-between items-center border-b border-slate-200 pb-2 mb-3">' +
-                        '<p class="text-xs font-extrabold uppercase text-blue-950">Page ' + (index + 1) + ' — ' + doc.titre + '</p>' +
-                        '<span class="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">AJOUTÉ</span>' +
+                    '<div class="flex flex-wrap justify-between items-center gap-2 border-b border-slate-200 pb-2 mb-3">' +
+                        '<p class="text-xs font-extrabold uppercase text-blue-950">Page ' + (index + 1) + ' — ' + sansBalises(doc.titre) + '</p>' +
+                        '<button type="button" onclick="telechargerPapierSeul(' + index + ')" class="papier-seul text-[11px] font-bold text-blue-900 bg-blue-50 hover:bg-blue-100 border border-blue-200 px-2.5 py-1.5 rounded-lg whitespace-nowrap"><i class="fa-solid fa-download mr-1"></i>Ce papier seul</button>' +
                     '</div>' +
                     '<div class="relative flex justify-center bg-white rounded-lg overflow-hidden p-2">' +
                         '<img src="' + doc.image + '" class="max-h-[460px] object-contain shadow-sm">' +
@@ -2679,6 +2680,7 @@
                 '</div>';
             }).join('');
 
+            afficherConseilOrganisme(destinataire);
             document.getElementById('apercu-dossier-final').classList.remove('hidden');
             await telechargerFichierPDFDirect();
             document.getElementById('apercu-dossier-final').scrollIntoView({ behavior: 'smooth' });
@@ -2690,7 +2692,8 @@
                 img.onload = function() {
                     const canvas = document.createElement('canvas');
                     // Version allégée : image plus petite (reste lisible), pour les sites qui limitent la taille
-                    const echelle = leger ? Math.min(1, 1000 / Math.max(img.width, img.height)) : 1;
+                    const maxDim = leger === 'mini' ? 750 : 1000;
+                    const echelle = leger ? Math.min(1, maxDim / Math.max(img.width, img.height)) : 1;
                     canvas.width = Math.round(img.width * echelle);
                     canvas.height = Math.round(img.height * echelle);
                     const ctx = canvas.getContext('2d');
@@ -2715,7 +2718,7 @@
                     }
 
                     resolve({
-                        dataUrl: canvas.toDataURL('image/jpeg', leger ? 0.6 : 0.86),
+                        dataUrl: canvas.toDataURL('image/jpeg', leger === 'mini' ? 0.5 : (leger ? 0.6 : 0.86)),
                         width: canvas.width,
                         height: canvas.height
                     });
@@ -2784,6 +2787,66 @@
                     btnMain.innerHTML = '<i class="fa-solid fa-file-arrow-down text-lg"></i><span>Télécharger mon dossier complet en PDF</span>';
                 }
                 if (btnApercu) btnApercu.disabled = false;
+            }
+        }
+
+        // Règles d'envoi connues par organisme (sites officiels). Sinon : conseil général.
+        const REGLES_ENVOI = [
+            { mots: ['ants', 'carte grise', 'immatriculation', 'permis', 'passeport', 'carte d identite'], max: 1,
+              texte: "Sur le site de l'ANTS, chaque papier se dépose séparément et doit souvent faire moins de 1 Mo. Utilisez « Ce papier seul » pour chaque page." },
+            { mots: ['logement social', 'hlm', 'bailleur'], max: 2,
+              texte: "Sur le site de la demande de logement social, chaque papier se dépose séparément, 2 Mo maximum par papier. Utilisez « Ce papier seul »." },
+            { mots: ['caf', 'allocations familiales'], max: 10,
+              texte: "Sur caf.fr (Mon Compte), l'ensemble de vos documents ne doit pas dépasser 10 Mo. Si la CAF vous demande un papier précis, envoyez « Ce papier seul »." },
+            { mots: ['carsat', 'assurance retraite', 'retraite'], max: 4,
+              texte: "Sur le site de l'Assurance retraite, mettez un seul type de papier par fichier (moins de 4 Mo). Utilisez « Ce papier seul » pour chaque papier." }
+        ];
+        function regleOrganisme(dest) {
+            const t = ' ' + sansAccents(String(dest || '')).replace(/[^a-z0-9]+/g, ' ') + ' ';
+            for (let i = 0; i < REGLES_ENVOI.length; i++) {
+                if (REGLES_ENVOI[i].mots.some(function (m) { return t.indexOf(' ' + m + ' ') >= 0 || t.indexOf(' ' + m) >= 0; })) return REGLES_ENVOI[i];
+            }
+            return null;
+        }
+        function afficherConseilOrganisme(dest) {
+            const zone = document.getElementById('conseil-organisme');
+            if (!zone) return;
+            const r = regleOrganisme(dest);
+            zone.innerHTML = '';
+            const p = document.createElement('p');
+            p.className = 'text-xs text-blue-950 bg-blue-50 border border-blue-200 rounded-lg p-2.5 leading-relaxed';
+            p.textContent = '💡 ' + (r ? r.texte : "Envoi sur un site en ligne ? Souvent, chaque papier se dépose séparément, avec une taille maximale (de 1 à 10 Mo selon les sites, elle est indiquée sur la page d'envoi). Utilisez « Ce papier seul » à côté de chaque page. Par mail ou sur place : le PDF complet suffit.");
+            zone.appendChild(p);
+        }
+
+        // Télécharge un seul papier, en PDF d'une page, le plus léger possible (sous la limite de l'organisme)
+        async function telechargerPapierSeul(index) {
+            if (!window.jspdf || !window.jspdf.jsPDF) { window.print(); return; }
+            const doc = dernierDocsDossierGenere && dernierDocsDossierGenere[index];
+            if (!doc) return;
+            const regle = regleOrganisme(document.getElementById('input-destinataire').value);
+            const limiteMo = regle ? regle.max : 2;
+            const texteFiligrane = 'DOCUMENT PROTÉGÉ • ' + dernierMentionDest + ' • ' + new Date().toLocaleDateString('fr-FR');
+            const essais = [false, true, 'mini'];
+            let pdf = null, taille = 0;
+            for (let k = 0; k < essais.length; k++) {
+                const { jsPDF } = window.jspdf;
+                pdf = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+                const pageW = pdf.internal.pageSize.getWidth(), pageH = pdf.internal.pageSize.getHeight();
+                pdf.setFontSize(9); pdf.setTextColor(100, 116, 139);
+                pdf.text(sansBalises(doc.titre), 14, 14);
+                const img = await fusionnerImageAvecFiligrane(doc.image, texteFiligrane, dernierActiverFiligrane, essais[k]);
+                const ratio = Math.min((pageW - 28) / img.width, (pageH - 30) / img.height);
+                pdf.addImage(img.dataUrl, 'JPEG', (pageW - img.width * ratio) / 2, 20, img.width * ratio, img.height * ratio);
+                try { taille = pdf.output('blob').size; } catch (e) { taille = 0; break; }
+                if (taille <= limiteMo * 1024 * 1024) break;
+            }
+            const nom = 'Papier_' + (index + 1) + '_' + sansAccents(doc.titre).replace(/[^a-z0-9]+/g, '_').slice(0, 40) + '.pdf';
+            pdf.save(nom);
+            const boutons = document.querySelectorAll('.papier-seul');
+            if (boutons[index] && taille) {
+                const ko = Math.max(1, Math.round(taille / 1024));
+                boutons[index].innerHTML = '<i class="fa-solid fa-check mr-1"></i>Téléchargé (' + (ko < 1024 ? ko + ' Ko' : (ko / 1024).toFixed(1).replace('.', ',') + ' Mo') + ')';
             }
         }
 
