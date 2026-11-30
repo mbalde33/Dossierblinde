@@ -35,6 +35,7 @@
         .text-\[11px\] { font-size: 12px !important; }
         .text-slate-400 { color: #64748b !important; }
         .placeholder-slate-400::placeholder { color: #94a3b8 !important; }
+        @media (max-width: 359px) { .logo-texte { display: none; } }
     </style>
 </head>
 <body class="bg-slate-50 text-slate-900 antialiased">
@@ -45,7 +46,7 @@
                 <div class="bg-blue-900 text-white p-2 rounded-lg">
                     <i class="fa-solid fa-shield-halved text-lg"></i>
                 </div>
-                <span class="font-extrabold text-lg sm:text-xl tracking-tight text-blue-950 whitespace-nowrap">Dossier<span class="text-emerald-600">Blindé</span></span>
+                <span class="logo-texte font-extrabold text-lg sm:text-xl tracking-tight text-blue-950 whitespace-nowrap">Dossier<span class="text-emerald-600">Blindé</span></span>
             </a>
             <div class="flex items-center space-x-2 sm:space-x-3">
                 <span id="badge-membre" class="hidden bg-emerald-100 text-emerald-900 text-[11px] font-extrabold px-2.5 py-1 rounded-full border border-emerald-300">
@@ -1022,7 +1023,7 @@
             const derniere = parseInt(localStorage.getItem('dossierBlinde_derniere_activite') || '0', 10);
             if (derniere && Date.now() - derniere > DUREE_CONSERVATION_JOURS * 86400000) {
                 purgerCoffreAuDemarrage = true;
-                ['dossierBlinde_coffre_local', 'dossierBlinde_choix_id', 'dossierBlinde_mode_domicile', 'dossierBlinde_pieces_supp', 'dossierBlinde_selection']
+                ['dossierBlinde_coffre_local', 'dossierBlinde_choix_id', 'dossierBlinde_mode_domicile', 'dossierBlinde_pieces_supp', 'dossierBlinde_selection', 'dossierBlinde_destinataire']
                     .forEach(function (k) { localStorage.removeItem(k); });
             }
         } catch (e) { /* stockage indisponible : rien à faire */ }
@@ -1496,7 +1497,7 @@
                     optCourrier.classList.remove('hidden');
                     document.getElementById('select-dossier').value = typeActuel;
                     const champDest = document.getElementById('input-destinataire');
-                    if (qui && champDest && !champDest.value.trim()) champDest.value = qui;
+                    if (qui && champDest && !champDest.value.trim()) { champDest.value = qui; memoriserDestinataire(); }
 
                     document.getElementById('texte-resume-diag').textContent = res.resume || "Liste mise à jour.";
                     const blocReponse = document.getElementById('resultat-diagnostic-ia');
@@ -2807,13 +2808,16 @@
         }
 
         function viderCoffre() {
+            if (Object.keys(coffrePhotos).length > 0 &&
+                !confirm("Effacer TOUS vos papiers de ce téléphone ?\n\nCette action est définitive.")) return;
             coffrePhotos = {};
             choixIdentite = {};
             modeDomicile = 'direct';
             piecesSupplementaires = {};
             ['option-dossier-recherche', 'option-dossier-courrier'].forEach(function (id) { const o = document.getElementById(id); if (o) o.classList.add('hidden'); });
             document.getElementById('select-dossier').value = 'loc_salarie';
-            try { localStorage.removeItem('dossierBlinde_selection'); } catch (e) { /* rien */ }
+            try { localStorage.removeItem('dossierBlinde_selection'); localStorage.removeItem('dossierBlinde_destinataire'); } catch (e) { /* rien */ }
+            const champDest = document.getElementById('input-destinataire'); if (champDest) champDest.value = '';
             sauvegarderCoffre();
             chargerChecklist();
             ouvrirCoffreFort();
@@ -2986,6 +2990,13 @@
             const mots = sansAccents(texte).split(' ').filter(Boolean);
             if (mots.length === 0) return [];
 
+            // Si le texte tapé est déjà un nom d'organisme connu (« france travail »), pas de ville à inventer
+            const tousMotsCles = {};
+            ORGANISMES_PAR_DEPARTEMENT.concat(ORGANISMES_NATIONAUX).forEach(function (o) {
+                (sansAccents(o[0]) + ' ' + sansAccents(o[1] || '')).split(' ').forEach(function (m) { if (m) tousMotsCles[m] = true; });
+            });
+            const texteEstOrganisme = mots.every(function (m) { return tousMotsCles[m] || ['de', 'du', 'des', 'la', 'le', 'd'].indexOf(m) >= 0; });
+
             // « Organisme + ville » : « mairie lyon », « centre des impôts villeurbanne »…
             let villeProposee = null;
             const brut = texte.trim();
@@ -2993,7 +3004,7 @@
             const typesConnus = ORGANISMES_PAR_DEPARTEMENT.map(function (o) { return o[0]; })
                 .concat(ORGANISMES_NATIONAUX.map(function (o) { return o[0]; }))
                 .sort(function (a, b) { return b.length - a.length; });
-            for (const org of typesConnus) {
+            for (const org of (texteEstOrganisme ? [] : typesConnus)) {
                 const orgNorm = sansAccents(org);
                 if (debutNorm.startsWith(orgNorm + ' ') && debutNorm.length > orgNorm.length + 1) {
                     let reste = debutNorm.slice(orgNorm.length).trim();
@@ -3015,7 +3026,7 @@
             }
 
             // Mot-clé + ville : « impots lyon » → Centre des impôts de Lyon, « secu villeurbanne » → CPAM de Villeurbanne
-            if (!villeProposee && mots.length >= 2) {
+            if (!villeProposee && !texteEstOrganisme && mots.length >= 2) {
                 const premier = mots[0];
                 const types = ORGANISMES_PAR_DEPARTEMENT.concat(ORGANISMES_NATIONAUX);
                 for (const o of types) {
@@ -3098,6 +3109,11 @@
         function choisirDestinataire(texte) {
             document.getElementById('input-destinataire').value = texte;
             document.getElementById('suggestions-destinataire').classList.add('hidden');
+            memoriserDestinataire();
+        }
+        // Le nom de l'organisme est gardé (sinon il serait perdu au retour du paiement Stripe)
+        function memoriserDestinataire() {
+            try { localStorage.setItem('dossierBlinde_destinataire', sansBalises(document.getElementById('input-destinataire').value).slice(0, 120)); } catch (e) { /* rien */ }
         }
 
         // Recherche par l'IA quand l'organisme n'est pas dans la liste (seul le texte tapé est envoyé)
@@ -3162,7 +3178,18 @@
                 return;
             }
 
-            chercherOrganismes(texte).forEach(function (o) {
+            const resultats = chercherOrganismes(texte);
+            const motsTapes = sansAccents(texte).split(' ').filter(function (m) { return m.length >= 2; });
+            const avecDepartement = /\d/.test(texte) || resultats.some(function (o) { return o.detail === 'ville'; }) ||
+                motsTapes.slice(1).some(function (m) { return DEPARTEMENTS.some(function (d) { return sansAccents(d[1]).indexOf(m) === 0; }); }) ||
+                DEPARTEMENTS.some(function (d) { return sansAccents(texte).indexOf(sansAccents(d[1])) >= 0; });
+            if (!avecDepartement && resultats.filter(function (o) { return /^\d/.test(o.detail || ''); }).length >= 3) {
+                const astuce = document.createElement('div');
+                astuce.className = 'px-3 py-2 text-[11px] font-bold text-amber-900 bg-amber-50 border-b border-amber-100';
+                astuce.textContent = 'Astuce : ajoutez votre département ou votre ville, ex. « ' + texte + ' 69 » ou « ' + texte + ' Lyon ».';
+                boite.appendChild(astuce);
+            }
+            resultats.forEach(function (o) {
                 boite.appendChild(ligneSuggestion(o.libelle, o.detail, '', function () { choisirDestinataire(o.libelle); }));
             });
 
@@ -3180,6 +3207,8 @@
             const boite = document.getElementById('suggestions-destinataire');
             if (!input || !boite) return;
             input.addEventListener('input', afficherSuggestionsDestinataire);
+            input.addEventListener('input', memoriserDestinataire);
+            try { const d = localStorage.getItem('dossierBlinde_destinataire'); if (d && !input.value) input.value = d; } catch (e) { /* rien */ }
             input.addEventListener('focus', afficherSuggestionsDestinataire);
             input.addEventListener('blur', function () { setTimeout(function () { boite.classList.add('hidden'); }, 200); });
             input.addEventListener('keydown', function (e) {
