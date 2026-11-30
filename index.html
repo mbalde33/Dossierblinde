@@ -29,6 +29,13 @@
             .page-a4-scan { page-break-inside: avoid; break-inside: avoid; }
         }
     </style>
+    <style>
+        /* Lisibilité (personnes âgées, petits écrans) : les plus petits textes sont un peu agrandis et plus contrastés */
+        .text-\[10px\] { font-size: 11px !important; }
+        .text-\[11px\] { font-size: 12px !important; }
+        .text-slate-400 { color: #64748b !important; }
+        .placeholder-slate-400::placeholder { color: #94a3b8 !important; }
+    </style>
 </head>
 <body class="bg-slate-50 text-slate-900 antialiased">
 
@@ -131,6 +138,7 @@
                     <option value="inscription_club">Inscription salle de sport, club ou association</option>
                     <option value="carte_vitale">Carte Vitale / Attestation Sécurité sociale</option>
                     <option value="dossier_recherche" class="hidden" id="option-dossier-recherche">Mon dossier sur-mesure</option>
+                    <option value="dossier_courrier" class="hidden" id="option-dossier-courrier">Réponse à mon courrier</option>
                 </select>
             </div>
 
@@ -675,31 +683,31 @@
         };
 
         const CATALOGUE_RECHERCHE_RAPIDE = [
-            { id: "surendettement", titre: "Surendettement — Dossier Banque de France", motsCles: "surendettement banque de france dettes credits huissier impayes" },
-            { id: "hlm_social", titre: "Logement social (HLM) — Demande ou renouvellement", motsCles: "hlm logement social bailleur mairie dalo" },
+            { id: "surendettement", titre: "Surendettement — Dossier Banque de France", motsCles: "surendettement banque de france dettes credits huissier impayes dettes credit galere argent banque" },
+            { id: "hlm_social", titre: "Logement social (HLM) — Demande ou renouvellement", motsCles: "hlm logement social bailleur mairie dalo logement social hlm demande logement" },
             { id: "mdph_handicap", titre: "MDPH / Handicap — Demande AAH, RQTH ou Carte mobilité", motsCles: "mdph handicap aah rqth invalidite carte mobilite inclusion" },
             { id: "regroupement_familial", titre: "Regroupement familial — Dossier OFII / Préfecture", motsCles: "regroupement familial ofii prefecture conjoint enfant etranger" },
             { id: "naturalisation", titre: "Naturalisation française — Demande de nationalité", motsCles: "naturalisation nationalite francaise prefecture decret mariage" },
             { id: "titre_sejour", titre: "Titre de séjour — Renouvellement préfecture", motsCles: "titre sejour carte resident prefecture renouvellement" },
-            { id: "loc_salarie", titre: "Louer un logement — Salarié (CDI / CDD)", motsCles: "louer logement appartement location salarie bail locataire" },
-            { id: "loc_indep", titre: "Louer un logement — Indépendant / Auto-entrepreneur", motsCles: "louer logement appartement independant auto entrepreneur micro" },
-            { id: "loc_etudiant", titre: "Louer un logement — Étudiant / Alternant avec Garant", motsCles: "louer logement etudiant alternant garant" },
+            { id: "loc_salarie", titre: "Louer un logement — Salarié (CDI / CDD)", motsCles: "louer logement appartement location salarie bail locataire appart appartement studio t1 t2 loyer location agence proprietaire dossier locataire visite" },
+            { id: "loc_indep", titre: "Louer un logement — Indépendant / Auto-entrepreneur", motsCles: "louer logement appartement independant auto entrepreneur micro appart studio loyer location agence proprietaire freelance" },
+            { id: "loc_etudiant", titre: "Louer un logement — Étudiant / Alternant avec Garant", motsCles: "louer logement etudiant alternant garant appart studio loyer location coloc colocation fac universite" },
             { id: "permis_repassage", titre: "Permis de conduire — Repasser le permis (annulation / suspension)", motsCles: "permis conduire repasser annulation suspension points visite medicale" },
-            { id: "cni_passeport", titre: "Carte d'identité ou Passeport — Refaire ou renouveler", motsCles: "carte identite cni passeport renouveler mairie perte vol" },
-            { id: "caf_aides", titre: "Dossier CAF — APL, Prime d'activité ou RSA", motsCles: "caf apl prime activite rsa allocation logement" },
+            { id: "cni_passeport", titre: "Carte d'identité ou Passeport — Refaire ou renouveler", motsCles: "carte identite cni passeport renouveler mairie perte vol papiers identite perdu vole" },
+            { id: "caf_aides", titre: "Dossier CAF — APL, Prime d'activité ou RSA", motsCles: "caf apl prime activite rsa allocation logement aide logement aides allocations alloc apl als prime activite argent revenu minimum" },
             { id: "bourse_crous", titre: "Bourse étudiante CROUS — Dossier Social Étudiant (DSE)", motsCles: "bourse crous etudiant dse logement universitaire" },
             { id: "creation_entreprise", titre: "Création d'entreprise / Auto-entrepreneur (INPI / URSSAF)", motsCles: "creation entreprise auto entrepreneur micro sasu sarl kbis inpi urssaf" },
             { id: "retraite", titre: "Retraite — Demande de pension de retraite", motsCles: "retraite pension carsat agirc arrco senior" },
-            { id: "france_travail", titre: "Chômage / France Travail — Inscription et allocations", motsCles: "chomage france travail pole emploi are allocation" },
+            { id: "france_travail", titre: "Chômage / France Travail — Inscription et allocations", motsCles: "chomage france travail pole emploi are allocation chomage inscription chomeur" },
             { id: "aide_juridictionnelle", titre: "Aide juridictionnelle — Prise en charge avocat / justice", motsCles: "aide juridictionnelle avocat tribunal justice proces" },
             { id: "achat_immo", titre: "Achat immobilier — Notaire et prêt banque", motsCles: "achat immobilier maison appartement notaire credit pret banque" },
             { id: "carte_grise", titre: "Carte grise — Changement de propriétaire véhicule", motsCles: "carte grise voiture vehicule immatriculation ants cession" },
             { id: "mariage_pacs", titre: "Mariage ou PACS — Dossier mairie / notaire", motsCles: "mariage pacs mairie acte naissance union" },
             { id: "declaration_naissance", titre: "Déclaration de naissance / Livret de famille", motsCles: "declaration naissance bebe enfant mairie livret famille" },
             { id: "declaration_deces", titre: "Déclaration de décès & démarches banques / succession", motsCles: "deces succession heritage banque notaire obseques" },
-            { id: "compte_banque", titre: "Ouvrir un compte bancaire", motsCles: "ouvrir compte bancaire banque rib carte bleue" },
+            { id: "compte_banque", titre: "Ouvrir un compte bancaire", motsCles: "ouvrir compte bancaire banque rib carte bleue banque compte" },
             { id: "inscription_club", titre: "Inscription salle de sport, club ou association", motsCles: "inscription salle sport club association licence" },
-            { id: "carte_vitale", titre: "Carte Vitale / Attestation Sécurité sociale", motsCles: "carte vitale securite sociale ameli cpam sante" }
+            { id: "carte_vitale", titre: "Carte Vitale / Attestation Sécurité sociale", motsCles: "carte vitale securite sociale ameli cpam sante secu securite sociale remboursement medecin" }
         ];
         const REFERENTIEL_DOSSIERS = {
             loc_salarie: [
@@ -863,7 +871,8 @@
                 { id: "ephotos", titre: "Code e-photo (3 photos d'identité numériques)", info: "Fait en cabine agréée ANTS" },
                 { id: "justif_situation", titre: "Justificatif de situation (travail, études ou famille)", info: "Contrat de travail, certificat de scolarité ou livret de famille" }
             ],
-            dossier_recherche: []
+            dossier_recherche: [],
+            dossier_courrier: []
         };
 
         let coffrePhotos = {};
@@ -904,7 +913,7 @@
                     '</div>' +
                     '<p id="masquage-info" class="text-[11px] font-bold text-center px-3 pt-2 text-slate-600"></p>' +
                     '<div class="flex gap-2 p-3">' +
-                        '<button type="button" id="masquage-annuler" class="w-1/3 bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs py-2.5 rounded-xl"><i class="fa-solid fa-rotate-left mr-1"></i>Annuler</button>' +
+                        '<button type="button" id="masquage-annuler" class="w-1/3 bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs py-2.5 rounded-xl"><i class="fa-solid fa-rotate-left mr-1"></i>Retirer le dernier</button>' +
                         '<button type="button" id="masquage-terminer" class="w-2/3 bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm py-2.5 rounded-xl">Terminé</button>' +
                     '</div>' +
                 '</div>';
@@ -1013,7 +1022,7 @@
             const derniere = parseInt(localStorage.getItem('dossierBlinde_derniere_activite') || '0', 10);
             if (derniere && Date.now() - derniere > DUREE_CONSERVATION_JOURS * 86400000) {
                 purgerCoffreAuDemarrage = true;
-                ['dossierBlinde_coffre_local', 'dossierBlinde_choix_id', 'dossierBlinde_mode_domicile', 'dossierBlinde_pieces_supp']
+                ['dossierBlinde_coffre_local', 'dossierBlinde_choix_id', 'dossierBlinde_mode_domicile', 'dossierBlinde_pieces_supp', 'dossierBlinde_selection']
                     .forEach(function (k) { localStorage.removeItem(k); });
             }
         } catch (e) { /* stockage indisponible : rien à faire */ }
@@ -1123,6 +1132,63 @@
             if (el) el.textContent = nb;
         }
 
+        function sansBalises(t) { return String(t == null ? '' : t).replace(/[<>]/g, ''); }
+
+        // « Où le trouver ? » : aide pour les personnes qui ne savent pas où chercher un papier
+        const AIDES_OU_TROUVER = [
+            [['certificat medical'], "Rempli et signé par un médecin (médecin traitant, spécialiste ou maternité selon le cas). Prenez rendez-vous en précisant que c'est pour ce dossier."],
+            [['cerfa', 'formulaire'], "Téléchargeable gratuitement sur service-public.fr : tapez le numéro du Cerfa dans la recherche, imprimez-le et remplissez-le (ou remplissez-le à l'écran)."],
+            [['comptes rendus medicaux', 'ordonnances'], "Demandez-les à votre médecin, à votre spécialiste ou au service de l'hôpital qui vous suit."],
+            [['e photo', 'photo d identite', 'photos d identite'], "Dans une cabine photo ou chez un photographe agréé « ANTS » : il vous donne un code e-photo avec les photos."],
+            [['avis d imposition', 'avis d impot', 'impot'], "Sur impots.gouv.fr : connectez-vous à votre espace particulier, rubrique « Documents ». Il arrive aussi par courrier ou par mail chaque été."],
+            [['rib', 'releve d identite bancaire'], "Dans l'application ou le site de votre banque, rubrique « RIB » ou « Mes comptes ». Vous pouvez le télécharger en PDF."],
+            [['releves de', 'comptes bancaires', 'releve bancaire'], "Dans l'application ou le site de votre banque, rubrique « Relevés » ou « e-Documents ». Téléchargez les PDF des derniers mois."],
+            [['dettes', 'credits'], "Vos contrats de crédit, échéanciers ou dernières lettres reçues des organismes à qui vous devez de l'argent (banques, organismes de crédit, huissiers…)."],
+            [['charges'], "Vos dernières factures et échéanciers : loyer, électricité, gaz, eau, assurances, téléphone, internet, frais de garde… (dans vos espaces clients en ligne)."],
+            [['lettre'], "À écrire vous-même, simplement : ce qui vous est arrivé, depuis quand, et ce que vous demandez. Quelques lignes suffisent."],
+            [['fiche de paie', 'fiches de paie', 'bulletin de salaire', 'bulletins de salaire', 'justificatifs de revenus'], "Donnés par votre employeur chaque mois (papier, mail ou espace salarié en ligne). Indépendant : vos déclarations sur autoentrepreneur.urssaf.fr."],
+            [['contrat de travail'], "Le contrat signé avec votre employeur. Si vous ne l'avez plus, demandez une copie au service du personnel (RH)."],
+            [['attestation employeur', 'attestation de l employeur'], "À demander à votre employeur ou au service du personnel (RH). Elle indique votre poste, votre salaire et votre date d'arrivée."],
+            [['justificatif de domicile', 'facture', 'quittance'], "Une facture récente à votre nom (électricité, gaz, eau, internet, téléphone fixe) : téléchargeable dans votre espace client en ligne. Ou une quittance de loyer donnée par votre propriétaire ou votre agence."],
+            [['attestation d hebergement', 'hebergement', 'heberge'], "Une lettre signée par la personne qui vous loge, avec sa pièce d'identité et une facture à son nom."],
+            [['attestation de loyer'], "Un formulaire de la CAF à faire remplir et signer par votre propriétaire ou votre agence. Téléchargeable sur caf.fr (rubrique « Formulaires »)."],
+            [['attestation caf', 'attestation de paiement caf', 'caf'], "Sur caf.fr ou l'application CAF : connectez-vous, puis cherchez « Attestations »."],
+            [['securite sociale', 'carte vitale', 'ameli'], "Sur ameli.fr ou l'application ameli : connectez-vous, puis « Mes démarches » ou « Attestations »."],
+            [['france travail', 'pole emploi', 'chomage'], "Sur francetravail.fr : connectez-vous à votre espace personnel, rubrique « Mes documents » ou « Attestations »."],
+            [['acte de naissance'], "Gratuit sur service-public.fr (« Demande d'acte de naissance ») ou à la mairie de votre lieu de naissance."],
+            [['garant'], "Les mêmes papiers que vous, mais au nom de votre garant : pièce d'identité, justificatif de domicile, revenus, avis d'imposition."],
+            [['livret de famille'], "Donné par la mairie lors du mariage ou de la naissance du premier enfant. Perdu ? Demandez un duplicata à la mairie."],
+            [['certificat de scolarite', 'carte etudiante', 'justificatif d inscription'], "Sur l'espace en ligne de votre école ou université, ou au service scolarité."],
+            [['urssaf'], "Sur autoentrepreneur.urssaf.fr ou urssaf.fr : connectez-vous à votre espace, rubrique « Attestations » ou « Documents »."],
+            [['carte d identite', 'piece d identite', 'passeport', 'titre de sejour'], "Votre carte d'identité, passeport ou titre de séjour en cours de validité. Perdu ou périmé ? Rendez-vous en mairie (carte, passeport) ou en préfecture (titre de séjour)."]
+        ];
+        function aideOuTrouver(titre) {
+            const t = normaliserTexteRecherche(titre).replace(/[^a-z0-9]+/g, ' ');
+            for (let i = 0; i < AIDES_OU_TROUVER.length; i++) {
+                if (AIDES_OU_TROUVER[i][0].some(function (m) { return (' ' + t + ' ').indexOf(' ' + m) >= 0; })) return AIDES_OU_TROUVER[i][1];
+            }
+            return null;
+        }
+        function ajouterAidesOuTrouver(container) {
+            container.querySelectorAll('h3').forEach(function (h3) {
+                const aide = aideOuTrouver(h3.textContent || '');
+                if (!aide) return;
+                const bloc = h3.closest('div').parentElement;
+                if (!bloc || bloc.querySelector('.aide-ou-trouver')) return;
+                const d = document.createElement('details');
+                d.className = 'aide-ou-trouver mt-1.5 text-[11px] text-slate-600';
+                const sm = document.createElement('summary');
+                sm.className = 'cursor-pointer font-bold text-blue-800 select-none';
+                sm.textContent = 'Où le trouver ?';
+                const pp = document.createElement('p');
+                pp.className = 'mt-1 bg-blue-50 border border-blue-100 rounded-lg p-2 leading-relaxed';
+                pp.textContent = aide;
+                d.appendChild(sm); d.appendChild(pp);
+                const info = bloc.querySelector('p');
+                if (info) info.insertAdjacentElement('afterend', d); else bloc.appendChild(d);
+            });
+        }
+
         function normaliserPieceIA(p, idx) {
             const estObjet = p && typeof p === 'object';
             const titre = estObjet ? (p.titre || p.nom || p.label || '') : String(p || '');
@@ -1185,15 +1251,21 @@
             btnEffacer.classList.remove('hidden');
             const q = normaliserTexteRecherche(texte);
 
-            const correspondances = CATALOGUE_RECHERCHE_RAPIDE.filter(function(item) {
+            // Recherche mot par mot : « je veux louer un appart » trouve « Louer un logement »
+            const MOTS_VIDES = ['je','j','veux','voudrais','un','une','des','de','du','la','le','les','l','d','pour','faire','mon','ma','mes','a','au','aux','et','en','sur','papier','papiers','dossier','dossiers','demande','demander','comment','quoi','quel','quels','quelle','besoin','il','faut','qu','que','est','c'];
+            const motsRecherche = q.replace(/[^a-z0-9]+/g, ' ').split(' ').filter(function (m) { return m.length >= 2 && MOTS_VIDES.indexOf(m) < 0; });
+            const correspondances = CATALOGUE_RECHERCHE_RAPIDE.map(function(item) {
                 const titreNorm = normaliserTexteRecherche(item.titre);
-                const motsNorm = normaliserTexteRecherche(item.motsCles);
-                return titreNorm.includes(q) || motsNorm.includes(q);
-            }).sort(function(a, b) {
-                const aDebut = normaliserTexteRecherche(a.titre).startsWith(q) ? 0 : 1;
-                const bDebut = normaliserTexteRecherche(b.titre).startsWith(q) ? 0 : 1;
-                return aDebut - bDebut;
-            });
+                const motsItem = (titreNorm + ' ' + normaliserTexteRecherche(item.motsCles)).replace(/[^a-z0-9]+/g, ' ').split(' ');
+                let score = 0;
+                motsRecherche.forEach(function (m) {
+                    if (motsItem.some(function (w) { return w.startsWith(m) || (m.length >= 5 && m.startsWith(w) && w.length >= 4); })) score++;
+                });
+                if (titreNorm.startsWith(q)) score += 2;
+                return { item: item, score: score };
+            }).filter(function (r) { return r.score > 0 && (motsRecherche.length <= 2 || r.score >= Math.ceil(motsRecherche.length / 2)); })
+              .sort(function (a, b) { return b.score - a.score; })
+              .map(function (r) { return r.item; });
 
             if (correspondances.length > 0) {
                 listeBox.innerHTML = correspondances.map(function(item) {
@@ -1402,19 +1474,25 @@
                         mettreAJourStatutAbonnement();
                     }
 
-                    const typeActuel = document.getElementById('select-dossier').value;
-                    if (!piecesSupplementaires[typeActuel]) piecesSupplementaires[typeActuel] = [];
-
+                    // Les papiers demandés par le courrier vont dans leur propre dossier (pas mélangés avec un autre)
+                    const typeActuel = 'dossier_courrier';
+                    piecesSupplementaires[typeActuel] = [];
                     const nomsAjoutes = [];
                     (res.pieces || []).forEach(function(p, idx) {
                         const item = normaliserPieceIA(p, idx);
                         if (!item) return;
-                        const existeDeja = piecesSupplementaires[typeActuel].some(x => x.id === item.id);
-                        if (!existeDeja) {
+                        if (!piecesSupplementaires[typeActuel].some(x => x.id === item.id)) {
                             piecesSupplementaires[typeActuel].push(item);
                             nomsAjoutes.push(item.titre);
                         }
                     });
+                    const optCourrier = document.getElementById('option-dossier-courrier');
+                    const qui = sansBalises(res.destinataire_suggere || '').trim();
+                    optCourrier.textContent = qui ? ('Réponse au courrier : ' + qui) : 'Réponse à mon courrier';
+                    optCourrier.classList.remove('hidden');
+                    document.getElementById('select-dossier').value = typeActuel;
+                    const champDest = document.getElementById('input-destinataire');
+                    if (qui && champDest && !champDest.value.trim()) champDest.value = qui;
 
                     document.getElementById('texte-resume-diag').textContent = res.resume || "Liste mise à jour.";
                     const blocReponse = document.getElementById('resultat-diagnostic-ia');
@@ -1454,7 +1532,7 @@
 
         function ajouterPieceManuelle() {
             const input = document.getElementById('input-nouvelle-piece');
-            const titre = input.value.trim();
+            const titre = sansBalises(input.value).trim().slice(0, 120);
             if (!titre) return;
 
             const typeActuel = document.getElementById('select-dossier').value;
@@ -1513,10 +1591,40 @@
             return base.concat(supp.map(s => ({ ...s, estSupplementaire: true })));
         }
 
+        // Garde en mémoire le dossier choisi (et le nom des dossiers sur mesure / courrier) pour la prochaine visite
+        function memoriserSelection() {
+            try {
+                const o1 = document.getElementById('option-dossier-recherche');
+                const o2 = document.getElementById('option-dossier-courrier');
+                localStorage.setItem('dossierBlinde_selection', JSON.stringify({
+                    type: document.getElementById('select-dossier').value,
+                    recherche: o1 && !o1.classList.contains('hidden') ? o1.textContent : '',
+                    courrier: o2 && !o2.classList.contains('hidden') ? o2.textContent : ''
+                }));
+            } catch (e) { /* rien */ }
+        }
+        function restaurerSelection() {
+            try {
+                const m = JSON.parse(localStorage.getItem('dossierBlinde_selection') || 'null');
+                if (!m) return;
+                [['option-dossier-recherche', m.recherche], ['option-dossier-courrier', m.courrier]].forEach(function (x) {
+                    const o = document.getElementById(x[0]);
+                    if (o && x[1]) { o.textContent = sansBalises(x[1]); o.classList.remove('hidden'); }
+                });
+                const sel = document.getElementById('select-dossier');
+                const opt = sel.querySelector('option[value="' + String(m.type).replace(/[^a-z_]/g, '') + '"]');
+                if (opt && !opt.classList.contains('hidden')) sel.value = m.type;
+            } catch (e) { /* rien */ }
+        }
+
         function chargerChecklist() {
             const selectEl = document.getElementById('select-dossier');
             const type = selectEl.value;
-            const liste = obtenirListeCompleteDossier(type);
+            memoriserSelection();
+            // Sécurité : aucun texte (IA ou tapé) ne peut contenir de balise HTML
+            const liste = obtenirListeCompleteDossier(type).map(function (it) {
+                return Object.assign({}, it, { titre: sansBalises(it.titre), info: sansBalises(it.info) });
+            });
             const container = document.getElementById('checklist-container');
             
             document.getElementById('titre-checklist-active').textContent = "Papiers pour : " + selectEl.options[selectEl.selectedIndex].text;
@@ -1727,6 +1835,7 @@
                 '</div>';
             }).join('');
 
+            ajouterAidesOuTrouver(container);
             const pct = liste.length > 0 ? Math.round((valides / liste.length) * 100) : 0;
             document.getElementById('progression-texte').textContent = valides + ' / ' + liste.length + ' prêts';
             document.getElementById('barre-progression').style.width = pct + '%';
@@ -2698,6 +2807,9 @@
             choixIdentite = {};
             modeDomicile = 'direct';
             piecesSupplementaires = {};
+            ['option-dossier-recherche', 'option-dossier-courrier'].forEach(function (id) { const o = document.getElementById(id); if (o) o.classList.add('hidden'); });
+            document.getElementById('select-dossier').value = 'loc_salarie';
+            try { localStorage.removeItem('dossierBlinde_selection'); } catch (e) { /* rien */ }
             sauvegarderCoffre();
             chargerChecklist();
             ouvrirCoffreFort();
@@ -2720,6 +2832,7 @@
 
         mettreAJourStatutAbonnement();
         mettreAJourCompteurCoffre();
+        restaurerSelection();
         chargerChecklist();
         chargerCoffreDepuisAppareil();
         verifierPassServeur();
