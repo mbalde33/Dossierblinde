@@ -1257,14 +1257,18 @@
             const correspondances = CATALOGUE_RECHERCHE_RAPIDE.map(function(item) {
                 const titreNorm = normaliserTexteRecherche(item.titre);
                 const motsItem = (titreNorm + ' ' + normaliserTexteRecherche(item.motsCles)).replace(/[^a-z0-9]+/g, ' ').split(' ');
-                let score = 0;
+                let trouves = 0;
                 motsRecherche.forEach(function (m) {
-                    if (motsItem.some(function (w) { return w.startsWith(m) || (m.length >= 5 && m.startsWith(w) && w.length >= 4); })) score++;
+                    if (motsItem.some(function (w) { return w.startsWith(m) || (m.length >= 5 && m.startsWith(w) && w.length >= 4); })) trouves++;
                 });
-                if (titreNorm.startsWith(q)) score += 2;
-                return { item: item, score: score };
-            }).filter(function (r) { return r.score > 0 && (motsRecherche.length <= 2 || r.score >= Math.ceil(motsRecherche.length / 2)); })
+                const score = trouves + (titreNorm.startsWith(q) ? 2 : 0);
+                return { item: item, score: score, trouves: trouves };
+            }).filter(function (r) {
+                // tous les mots importants doivent correspondre (sinon : dossier sur mesure)
+                return motsRecherche.length > 0 && r.trouves >= motsRecherche.length;
+            })
               .sort(function (a, b) { return b.score - a.score; })
+              .slice(0, 4)
               .map(function (r) { return r.item; });
 
             if (correspondances.length > 0) {
