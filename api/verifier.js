@@ -10,6 +10,7 @@ const PREMIUM_PAR_JOUR = Number(process.env.PREMIUM_PAR_JOUR || 300);
 const ORGANISMES_PAR_JOUR = Number(process.env.ORGANISMES_PAR_JOUR || 40); // recherches d'organisme gratuites, par jour et par connexion
 const TTL_GRATUIT = 30 * 86400;
 const VERIFS_PAR_JOUR = Number(process.env.VERIFS_PAR_JOUR || 80); // pages vérifiées par jour et par dossier payé
+const VERIF_GRATUITE_PAGES = Number(process.env.VERIF_GRATUITE_PAGES || 15); // 1 vérification gratuite (un dossier) par téléphone, sur 30 jours
 
 // Langues proposées pour expliquer un courrier
 const LANGUES = {
@@ -230,12 +231,22 @@ export default async function handler(req, res) {
 
     /* ---------- Vérification d'une page du dossier (réservée aux dossiers payés) ---------- */
     if (mode === 'verif_page') {
-      if (!acces) {
-        return repondre(res, 402, { ok: false, code: 'paiement', message: 'La vérification est incluse dans le dossier payé.' });
-      }
-      const jour = new Date().toISOString().slice(0, 10);
-      if ((await compter(`verif:${acces.sid}:${jour}`, 86400)) > VERIFS_PAR_JOUR) {
-        return repondre(res, 429, { ok: false, code: 'rate', message: 'Limite de vérifications atteinte pour aujourd\'hui. Revenez demain.' });
+      if (acces) {
+        const jour = new Date().toISOString().slice(0, 10);
+        if ((await compter(`verif:${acces.sid}:${jour}`, 86400)) > VERIFS_PAR_JOUR) {
+          return repondre(res, 429, { ok: false, code: 'rate', message: 'Limite de vérifications atteinte pour aujourd\'hui. Revenez demain.' });
+        }
+      } else {
+        // Vérification gratuite : un nombre de pages limité par téléphone (et par connexion)
+        const cleIp = `free:verif:ip:${ip}`;
+        const cleDev = `free:verif:dev:${device || ip}`;
+        const nIp = await compter(cleIp, TTL_GRATUIT);
+        const nDev = device ? await compter(cleDev, TTL_GRATUIT) : nIp;
+        annuler = async () => { await redis('DECR', cleIp); if (device) await redis('DECR', cleDev); };
+        if (nDev > VERIF_GRATUITE_PAGES || nIp > VERIF_GRATUITE_PAGES * 3) {
+          await annuler(); annuler = async () => {};
+          return repondre(res, 402, { ok: false, code: 'paiement', message: 'Votre vérification gratuite est utilisée.' });
+        }
       }
       const attendu = nettoyerTexte(corps.titreAttendu, 150);
       const demarche = nettoyerTexte(corps.demarche, 150);
