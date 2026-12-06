@@ -637,12 +637,21 @@
 
         // Au démarrage : le serveur confirme-t-il que le Pass est actif ?
         async function verifierPassServeur() {
-            if (!lireTokenPass()) return;
+            const jetonAuDepart = lireTokenPass();
+            if (paramsUrl.get('session_id')) return; // retour de paiement : l'activation s'en charge
             try {
                 const r = await fetch('/api/verifier', { method: 'POST', headers: entetesApi(), body: JSON.stringify({ mode: 'statut' }) });
                 const j = await r.json();
-                estPremium = !!(j.ok && j.acces && j.acces.premium);
-                if (j.ok && !estPremium) { try { localStorage.removeItem('dossierBlinde_token'); } catch (e) { /* rien */ } }
+                const premium = !!(j.ok && j.acces && j.acces.premium);
+                if (jetonAuDepart && lireTokenPass() === jetonAuDepart) {
+                    estPremium = premium;
+                    if (j.ok && !premium) { try { localStorage.removeItem('dossierBlinde_token'); } catch (e) { /* rien */ } }
+                }
+                // Le compteur de recherches gratuites suit celui du serveur (c'est lui qui décide)
+                if (j.ok && !premium && !estPremium && j.acces && typeof j.acces.restant === 'number') {
+                    scansUtilises = Math.max(0, QUOTA_SCANS_GRATUITS - j.acces.restant);
+                    try { localStorage.setItem('dossierBlinde_scans_utilises', String(scansUtilises)); } catch (e) { /* rien */ }
+                }
                 mettreAJourStatutAbonnement();
             } catch (e) { /* hors ligne : on réessaiera au prochain chargement */ }
         }
