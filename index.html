@@ -289,7 +289,7 @@
                     <button type="button" id="btn-verifier-dossier" onclick="verifierDossierIA()" class="w-full bg-white hover:bg-emerald-50 text-blue-950 font-extrabold py-3 px-4 rounded-xl text-sm transition flex items-center justify-center gap-2 border-2 border-emerald-400 shadow">
                         <i class="fa-solid fa-list-check text-emerald-600"></i><span>Vérifier mon dossier avant l'envoi</span>
                     </button>
-                    <p class="text-[11px] text-blue-200 text-center">L'IA contrôle chaque papier : le bon document, la date, la lisibilité.</p>
+                    <p id="texte-sous-verif" class="text-[11px] text-blue-200 text-center">L'IA contrôle chaque papier : le bon document, la date, la lisibilité. 1 vérification gratuite.</p>
                     <div id="resultat-verification" class="hidden bg-white text-slate-900 rounded-xl p-3.5 text-xs space-y-2"></div>
                 </div>
 
@@ -380,7 +380,7 @@
                 </div>
 
                 <ul class="space-y-2 text-xs text-slate-700 font-medium">
-                    <li class="flex items-center gap-2"><i class="fa-solid fa-circle-check text-emerald-600"></i><span>Chaque papier vérifié par l'IA avant l'envoi</span></li>
+                    <li class="flex items-center gap-2"><i class="fa-solid fa-circle-check text-emerald-600"></i><span>Vérifications des papiers par l'IA sans limite</span></li>
                     <li class="flex items-center gap-2"><i class="fa-solid fa-circle-check text-emerald-600"></i><span>Ce dossier en un seul PDF protégé par filigrane</span></li>
                     <li class="flex items-center gap-2"><i class="fa-solid fa-circle-check text-emerald-600"></i><span>La lettre d'accompagnement déjà écrite</span></li>
                     <li class="flex items-center gap-2"><i class="fa-solid fa-circle-check text-emerald-600"></i><span>Retéléchargeable 14 jours, recherches sans limite</span></li>
@@ -751,7 +751,20 @@
             window.history.replaceState({}, document.title, window.location.pathname);
         }
 
+        function verifGratuiteUtilisee() {
+            try { return localStorage.getItem('dossierBlinde_verif_gratuite') === '1'; } catch (e) { return false; }
+        }
+        function majTexteVerif() {
+            const p = document.getElementById('texte-sous-verif');
+            if (!p) return;
+            let fin = ' 1 vérification gratuite.';
+            if (!PAIEMENT_ACTIF || dossierCourantPaye()) fin = ' Sans limite pour ce dossier.';
+            else if (verifGratuiteUtilisee()) fin = ' Sans limite avec le dossier à 4,90 €.';
+            p.textContent = "L'IA contrôle chaque papier : le bon document, la date, la lisibilité." + fin;
+        }
+
         function mettreAJourStatutAbonnement() {
+            try { majTexteVerif(); } catch (e) { /* au démarrage */ }
             const badgeMembre = document.getElementById('badge-membre');
             const btnNavPass = document.getElementById('btn-nav-pass');
             const labelEssais = document.getElementById('label-essais-restants');
@@ -780,7 +793,9 @@
             if (raison === 'pdf') {
                 msg.textContent = "Préparer votre dossier est gratuit ! Pour le télécharger vérifié, protégé et avec sa lettre, c'est 4,90 €.";
             } else if (raison === 'verification') {
-                msg.textContent = "La vérification de vos papiers par l'IA est incluse dans le dossier à 4,90 €, avec le PDF protégé et la lettre d'accompagnement.";
+                msg.textContent = "Vous avez utilisé votre vérification gratuite. Avec le dossier à 4,90 €, vérifiez vos papiers autant de fois que nécessaire et téléchargez votre PDF protégé avec la lettre.";
+            } else if (raison === 'pret') {
+                msg.textContent = "Votre dossier est prêt ! Téléchargez-le en un seul PDF protégé, avec la lettre d'accompagnement : 4,90 €.";
             } else if (raison === 'lettre') {
                 msg.textContent = "La lettre d'accompagnement est incluse dans le dossier à 4,90 €, avec la vérification de vos papiers et le PDF protégé.";
             } else if (raison === 'autre-dossier') {
@@ -3256,8 +3271,9 @@
             const papiers = papiersDuDossierCourant();
             const avecPhoto = papiers.filter(function (p) { return p.doc; });
             if (avecPhoto.length === 0) { alert("Ajoutez d'abord vos papiers dans la liste ci-dessus."); return; }
-            if (PAIEMENT_ACTIF && !dossierCourantPaye()) { ouvrirModalePaiement('verification'); return; }
-            if (!confirm("Les photos de vos papiers vont être envoyées à l'IA pour être vérifiées, une par une.\n\nElles ne sont pas conservées par DossierBlindé.\n\nContinuer ?")) return;
+            const gratuit = PAIEMENT_ACTIF && !dossierCourantPaye();
+            if (gratuit && verifGratuiteUtilisee()) { ouvrirModalePaiement('verification'); return; }
+            if (!confirm((gratuit ? "C'est votre vérification gratuite.\n\n" : '') + "Les photos de vos papiers vont être envoyées à l'IA pour être vérifiées, une par une.\n\nElles ne sont pas conservées par DossierBlindé.\n\nContinuer ?")) return;
 
             verificationEnCours = true;
             const btn = document.getElementById('btn-verifier-dossier');
@@ -3292,6 +3308,15 @@
                 btn.disabled = false;
                 btn.innerHTML = '<i class="fa-solid fa-list-check text-emerald-600"></i><span>Vérifier mon dossier avant l\'envoi</span>';
             }
+            if (gratuit) {
+                try { localStorage.setItem('dossierBlinde_verif_gratuite', '1'); } catch (e) { /* rien */ }
+                majTexteVerif();
+            }
+            if (bloque && gratuit) {
+                if (resultats.length) afficherResultatVerification(resultats, papiers.filter(function (p) { return !p.doc; }), true);
+                ouvrirModalePaiement('verification');
+                return;
+            }
             if (bloque) {
                 estPremium = false;
                 try { localStorage.removeItem('dossierBlinde_token'); } catch (e) { /* rien */ }
@@ -3299,9 +3324,9 @@
                 ouvrirModalePaiement('verification');
                 return;
             }
-            afficherResultatVerification(resultats, papiers.filter(function (p) { return !p.doc; }));
+            afficherResultatVerification(resultats, papiers.filter(function (p) { return !p.doc; }), gratuit);
         }
-        function afficherResultatVerification(resultats, manquants) {
+        function afficherResultatVerification(resultats, manquants, gratuit) {
             const zone = document.getElementById('resultat-verification');
             zone.innerHTML = '';
             let nbPb = 0, nbDoute = 0;
@@ -3360,12 +3385,84 @@
                 a.textContent = 'Corrigez avec « Refaire » ou « Photo » dans la liste, puis relancez la vérification.';
                 zone.appendChild(a);
             }
+            if (gratuit) zone.appendChild(blocDossierPret(nbPb === 0 && manquants.length === 0));
             const pied = document.createElement('p');
             pied.className = 'text-[11px] text-slate-500 border-t border-slate-200 pt-2';
             pied.textContent = "Vérification automatique pour éviter les oublis : elle ne remplace pas la décision de l'organisme.";
             zone.appendChild(pied);
             zone.classList.remove('hidden');
             zone.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        // Après la vérification gratuite : ce que le paiement apporte, dit honnêtement, avec un aperçu flouté du PDF
+        function blocDossierPret(complet) {
+            const bloc = document.createElement('div');
+            bloc.className = 'border-2 border-emerald-400 bg-emerald-50 rounded-xl p-3 space-y-2.5';
+            const titre = document.createElement('p');
+            titre.className = 'text-sm font-extrabold text-emerald-900';
+            titre.textContent = complet ? '🎉 Votre dossier est prêt à être envoyé !' : 'Une fois corrigé, votre dossier sera prêt :';
+            bloc.appendChild(titre);
+
+            const apercu = document.createElement('div');
+            apercu.className = 'flex gap-2 justify-center';
+            apercu.setAttribute('aria-hidden', 'true');
+            const dest = sansBalises(document.getElementById('input-destinataire').value).trim().toUpperCase() || 'L\'ORGANISME';
+            const page = function () {
+                const d = document.createElement('div');
+                d.className = 'relative w-20 h-28 bg-white border border-slate-300 rounded shadow-sm overflow-hidden';
+                return d;
+            };
+            const lettre = page();
+            const lignes = document.createElement('div');
+            lignes.className = 'p-1.5 space-y-1';
+            lignes.style.filter = 'blur(1.5px)';
+            [70, 55, 60, 0, 80, 0, 90, 85, 75, 60, 0, 50].forEach(function (w) {
+                const l = document.createElement('div');
+                l.className = 'h-1 rounded ' + (w ? 'bg-slate-400' : '');
+                l.style.width = (w || 10) + '%';
+                lignes.appendChild(l);
+            });
+            lettre.appendChild(lignes);
+            apercu.appendChild(lettre);
+            papiersDuDossierCourant().filter(function (p) { return p.doc; }).slice(0, 2).forEach(function (p) {
+                const d = page();
+                const img = document.createElement('img');
+                img.src = p.doc.image;
+                img.className = 'w-full h-full object-cover';
+                img.style.filter = 'blur(2.5px)';
+                d.appendChild(img);
+                const f = document.createElement('span');
+                f.className = 'absolute inset-0 flex items-center justify-center text-[7px] font-extrabold text-red-600 -rotate-[25deg] text-center leading-tight px-1';
+                f.textContent = 'UNIQUEMENT POUR : ' + dest;
+                d.appendChild(f);
+                apercu.appendChild(d);
+            });
+            bloc.appendChild(apercu);
+            const leg = document.createElement('p');
+            leg.className = 'text-[11px] text-center text-slate-600';
+            leg.textContent = "Aperçu de votre PDF : la lettre en page 1, puis vos papiers protégés.";
+            bloc.appendChild(leg);
+
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'w-full bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm py-3 rounded-xl shadow';
+            btn.textContent = complet ? 'Télécharger mon dossier prêt (4,90 €)' : 'Débloquer mon dossier (4,90 €)';
+            btn.addEventListener('click', function () { ouvrirModalePaiement(complet ? 'pret' : 'pdf'); });
+            bloc.appendChild(btn);
+
+            const sans = document.createElement('div');
+            sans.className = 'text-[11px] text-slate-700';
+            const t = document.createElement('p');
+            t.className = 'font-bold';
+            t.textContent = 'Sans le dossier payé, vous devrez vous-même :';
+            sans.appendChild(t);
+            ['rassembler vos photos en un seul PDF', 'le rendre assez léger pour les sites (souvent 1 à 10 Mo)', 'écrire la lettre d\'accompagnement', 'protéger vos copies contre le vol d\'identité'].forEach(function (x) {
+                const li = document.createElement('p');
+                li.textContent = '• ' + x;
+                sans.appendChild(li);
+            });
+            bloc.appendChild(sans);
+            return bloc;
         }
 
         // ===== Appli installable (téléphone) =====
