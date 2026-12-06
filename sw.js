@@ -1,7 +1,7 @@
 // DossierBlindé — service worker : rend l'appli installable et plus rapide.
 // Ne met JAMAIS en cache les appels au serveur (/api) ni les papiers : ils restent dans le téléphone (IndexedDB).
-const CACHE = 'dossierblinde-v1';
-const BASE = ['/', '/tailwind.js', '/manifest.webmanifest', '/icon-192.png', '/legal.html'];
+const CACHE = 'dossierblinde-v2';
+const BASE = ['/', '/tailwind.js', '/icones/manifest.webmanifest', '/icones/icon-192.png', '/legal.html'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => Promise.all(BASE.map((u) => c.add(u).catch(() => {})))));
