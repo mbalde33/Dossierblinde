@@ -21,7 +21,7 @@ const SYSTEME_VERIF = `Tu vérifies UNE page d'un dossier administratif françai
 On te donne le nom du papier attendu, la démarche, la date du jour et la photo de la page.
 Tu dois dire :
 - si la photo correspond bien au papier attendu ("correspond" : "oui", "non" ou "incertain"),
-- quel type de document tu vois ("type_detecte", quelques mots, par exemple "facture d'électricité"),
+- quel type de document tu vois ("type_detecte", 8 mots maximum, par exemple "facture d'électricité"),
 - si elle est lisible ("lisible") et entière, sans partie coupée ("complet"),
 - la date principale du document ("date_document", au format JJ/MM/AAAA ou MM/AAAA, ou "" si aucune),
 - s'il est trop ancien pour cette démarche ("trop_ancien" : "oui", "non" ou "inconnu"). Règles courantes : justificatif de domicile et attestations de moins de 3 mois ; bulletins de salaire = les 3 derniers mois ; avis d'imposition = le plus récent ; pièce d'identité ou titre de séjour : en cours de validité (regarde la date d'expiration).
@@ -258,7 +258,7 @@ export default async function handler(req, res) {
       return repondre(res, 200, {
         ok: true,
         correspond: choix(v.correspond, ['oui', 'non', 'incertain'], 'incertain'),
-        type_detecte: purger(v.type_detecte, 80),
+        type_detecte: purger(v.type_detecte, 120),
         lisible: v.lisible !== false,
         complet: v.complet !== false,
         date_document: purger(v.date_document, 20),
