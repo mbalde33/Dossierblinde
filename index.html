@@ -2937,7 +2937,7 @@
                 let taille = 0;
                 try { taille = pdf.output('blob').size; } catch (e) { /* taille inconnue */ }
                 pdf.save(nomFichier);
-                afficherTaillePdf(taille, leger, dernierDocsDossierGenere.length);
+                afficherTaillePdf(taille, leger, dernierDocsDossierGenere.length + (dernierLettre ? 1 : 0));
             } catch (err) {
                 alert("Erreur lors de la création du PDF : " + err.message);
             } finally {
