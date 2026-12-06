@@ -289,7 +289,7 @@
                     <button type="button" id="btn-verifier-dossier" onclick="verifierDossierIA()" class="w-full bg-white hover:bg-emerald-50 text-blue-950 font-extrabold py-3 px-4 rounded-xl text-sm transition flex items-center justify-center gap-2 border-2 border-emerald-400 shadow">
                         <i class="fa-solid fa-list-check text-emerald-600"></i><span>Vérifier mon dossier avant l'envoi</span>
                     </button>
-                    <p id="texte-sous-verif" class="text-[11px] text-blue-200 text-center">L'IA contrôle chaque papier : le bon document, la date, la lisibilité. 1 vérification gratuite.</p>
+                    <p id="texte-sous-verif" class="text-[11px] text-blue-200 text-center">L'IA contrôle chaque papier : le bon document, la date, la lisibilité. Gratuit, et vous pouvez revérifier les papiers corrigés.</p>
                     <div id="resultat-verification" class="hidden bg-white text-slate-900 rounded-xl p-3.5 text-xs space-y-2"></div>
                 </div>
 
@@ -751,15 +751,11 @@
             window.history.replaceState({}, document.title, window.location.pathname);
         }
 
-        function verifGratuiteUtilisee() {
-            try { return localStorage.getItem('dossierBlinde_verif_gratuite') === '1'; } catch (e) { return false; }
-        }
         function majTexteVerif() {
             const p = document.getElementById('texte-sous-verif');
             if (!p) return;
-            let fin = ' 1 vérification gratuite.';
+            let fin = ' Gratuit, et vous pouvez revérifier les papiers corrigés.';
             if (!PAIEMENT_ACTIF || dossierCourantPaye()) fin = ' Sans limite pour ce dossier.';
-            else if (verifGratuiteUtilisee()) fin = ' Sans limite avec le dossier à 4,90 €.';
             p.textContent = "L'IA contrôle chaque papier : le bon document, la date, la lisibilité." + fin;
         }
 
@@ -793,7 +789,7 @@
             if (raison === 'pdf') {
                 msg.textContent = "Préparer votre dossier est gratuit ! Pour le télécharger vérifié, protégé et avec sa lettre, c'est 4,90 €.";
             } else if (raison === 'verification') {
-                msg.textContent = "Vous avez utilisé votre vérification gratuite. Avec le dossier à 4,90 €, vérifiez vos papiers autant de fois que nécessaire et téléchargez votre PDF protégé avec la lettre.";
+                msg.textContent = "Vous avez atteint la limite de la vérification gratuite sur ce téléphone. Avec le dossier à 4,90 €, vérifiez vos papiers autant de fois que nécessaire et téléchargez votre PDF protégé avec la lettre.";
             } else if (raison === 'pret') {
                 msg.textContent = "Votre dossier est prêt ! Téléchargez-le en un seul PDF protégé, avec la lettre d'accompagnement : 4,90 €.";
             } else if (raison === 'lettre') {
@@ -1179,7 +1175,7 @@
             const derniere = parseInt(localStorage.getItem('dossierBlinde_derniere_activite') || '0', 10);
             if (derniere && Date.now() - derniere > DUREE_CONSERVATION_JOURS * 86400000) {
                 purgerCoffreAuDemarrage = true;
-                ['dossierBlinde_coffre_local', 'dossierBlinde_choix_id', 'dossierBlinde_mode_domicile', 'dossierBlinde_pieces_supp', 'dossierBlinde_selection', 'dossierBlinde_destinataire', 'dossierBlinde_mes_infos']
+                ['dossierBlinde_coffre_local', 'dossierBlinde_choix_id', 'dossierBlinde_mode_domicile', 'dossierBlinde_pieces_supp', 'dossierBlinde_selection', 'dossierBlinde_destinataire', 'dossierBlinde_mes_infos', 'dossierBlinde_verif_cache']
                     .forEach(function (k) { localStorage.removeItem(k); });
             }
         } catch (e) { /* stockage indisponible : rien à faire */ }
@@ -3091,7 +3087,7 @@
             piecesSupplementaires = {};
             ['option-dossier-recherche', 'option-dossier-courrier'].forEach(function (id) { const o = document.getElementById(id); if (o) o.classList.add('hidden'); });
             document.getElementById('select-dossier').value = 'loc_salarie';
-            try { localStorage.removeItem('dossierBlinde_selection'); localStorage.removeItem('dossierBlinde_destinataire'); localStorage.removeItem('dossierBlinde_mes_infos'); } catch (e) { /* rien */ }
+            try { localStorage.removeItem('dossierBlinde_selection'); localStorage.removeItem('dossierBlinde_destinataire'); localStorage.removeItem('dossierBlinde_mes_infos'); localStorage.removeItem('dossierBlinde_verif_cache'); } catch (e) { /* rien */ }
             lettresModifiees = {}; majEtatMesInfos(); document.getElementById('check-lettre').checked = false;
             const resVerif = document.getElementById('resultat-verification'); if (resVerif) { resVerif.innerHTML = ''; resVerif.classList.add('hidden'); }
             const champDest = document.getElementById('input-destinataire'); if (champDest) champDest.value = '';
@@ -3272,8 +3268,14 @@
             const avecPhoto = papiers.filter(function (p) { return p.doc; });
             if (avecPhoto.length === 0) { alert("Ajoutez d'abord vos papiers dans la liste ci-dessus."); return; }
             const gratuit = PAIEMENT_ACTIF && !dossierCourantPaye();
-            if (gratuit && verifGratuiteUtilisee()) { ouvrirModalePaiement('verification'); return; }
-            if (!confirm((gratuit ? "C'est votre vérification gratuite.\n\n" : '') + "Les photos de vos papiers vont être envoyées à l'IA pour être vérifiées, une par une.\n\nElles ne sont pas conservées par DossierBlindé.\n\nContinuer ?")) return;
+            // Les papiers déjà vérifiés et pas changés ne sont pas renvoyés : on garde leur résultat
+            const cache = lireCacheVerif();
+            const aEnvoyer = avecPhoto.filter(function (p) { const c = cache[p.cle]; return !(c && c.sig === signaturePapier(p)); });
+            if (aEnvoyer.length === 0) {
+                afficherResultatVerification(avecPhoto.map(function (p) { return { p: p, r: cache[p.cle].r }; }), papiers.filter(function (p) { return !p.doc; }), gratuit, true);
+                return;
+            }
+            if (!confirm("Les photos de " + (aEnvoyer.length < avecPhoto.length ? "vos papiers nouveaux ou modifiés (" + aEnvoyer.length + ")" : "vos papiers") + " vont être envoyées à l'IA pour être vérifiées, une par une.\n\nElles ne sont pas conservées par DossierBlindé.\n\nContinuer ?")) return;
 
             verificationEnCours = true;
             const btn = document.getElementById('btn-verifier-dossier');
@@ -3283,9 +3285,9 @@
             const resultats = [];
             let bloque = false;
             try {
-                for (let k = 0; k < avecPhoto.length; k++) {
-                    btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i><span>Vérification ' + (k + 1) + ' / ' + avecPhoto.length + '…</span>';
-                    const p = avecPhoto[k];
+                for (let k = 0; k < aEnvoyer.length; k++) {
+                    btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i><span>Vérification ' + (k + 1) + ' / ' + aEnvoyer.length + '…</span>';
+                    const p = aEnvoyer[k];
                     let r;
                     try {
                         const img = await reduireImagePourIA(p.doc.image);
@@ -3297,6 +3299,7 @@
                         const j = await rep.json();
                         if (j.code === 'paiement') { bloque = true; break; }
                         r = j.ok ? j : { erreur: j.message || 'Non vérifié.' };
+                        if (j.ok) { cache[p.cle] = { sig: signaturePapier(p), r: j }; ecrireCacheVerif(cache); }
                         if (rep.status === 429) { resultats.push({ p: p, r: r }); break; }
                     } catch (e) {
                         r = { erreur: 'Non vérifié (problème de connexion). Réessayez.' };
@@ -3308,12 +3311,15 @@
                 btn.disabled = false;
                 btn.innerHTML = '<i class="fa-solid fa-list-check text-emerald-600"></i><span>Vérifier mon dossier avant l\'envoi</span>';
             }
-            if (gratuit) {
-                try { localStorage.setItem('dossierBlinde_verif_gratuite', '1'); } catch (e) { /* rien */ }
-                majTexteVerif();
-            }
+            // On remet les résultats gardés pour les papiers qui n'ont pas été renvoyés
+            const tous = avecPhoto.map(function (p) {
+                const x = resultats.find(function (y) { return y.p.cle === p.cle; });
+                if (x) return x;
+                const c = cache[p.cle];
+                return (c && c.sig === signaturePapier(p)) ? { p: p, r: c.r } : { p: p, r: { erreur: 'Non vérifié.' } };
+            });
             if (bloque && gratuit) {
-                if (resultats.length) afficherResultatVerification(resultats, papiers.filter(function (p) { return !p.doc; }), true);
+                if (resultats.length) afficherResultatVerification(tous, papiers.filter(function (p) { return !p.doc; }), true);
                 ouvrirModalePaiement('verification');
                 return;
             }
@@ -3324,9 +3330,21 @@
                 ouvrirModalePaiement('verification');
                 return;
             }
-            afficherResultatVerification(resultats, papiers.filter(function (p) { return !p.doc; }), gratuit);
+            afficherResultatVerification(tous, papiers.filter(function (p) { return !p.doc; }), gratuit);
         }
-        function afficherResultatVerification(resultats, manquants, gratuit) {
+        // Mémoire des vérifications, sur ce téléphone seulement (type de papier et dates, aucun nom ni numéro)
+        const CLE_CACHE_VERIF = 'dossierBlinde_verif_cache';
+        function signaturePapier(p) {
+            const img = (p.doc && p.doc.image) || '';
+            return p.titre + '|' + img.length + '|' + img.slice(-48);
+        }
+        function lireCacheVerif() {
+            try { return JSON.parse(localStorage.getItem(CLE_CACHE_VERIF) || '{}') || {}; } catch (e) { return {}; }
+        }
+        function ecrireCacheVerif(c) {
+            try { localStorage.setItem(CLE_CACHE_VERIF, JSON.stringify(c)); } catch (e) { /* rien */ }
+        }
+        function afficherResultatVerification(resultats, manquants, gratuit, rienDeChange) {
             const zone = document.getElementById('resultat-verification');
             zone.innerHTML = '';
             let nbPb = 0, nbDoute = 0;
@@ -3362,6 +3380,12 @@
                 tete.textContent = n ? ('⚠️ ' + n + ' point' + (n > 1 ? 's' : '') + ' à corriger avant l\'envoi') : '⚠️ Quelques papiers à vérifier vous-même';
             }
             zone.appendChild(tete);
+            if (rienDeChange) {
+                const note = document.createElement('p');
+                note.className = 'text-slate-600';
+                note.textContent = "Aucun papier n'a changé depuis la dernière vérification : voici le même résultat.";
+                zone.appendChild(note);
+            }
 
             manquants.forEach(function (m) {
                 const d = document.createElement('div');
