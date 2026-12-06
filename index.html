@@ -79,8 +79,13 @@
             </p>
             <p class="mt-3 inline-flex items-center gap-1.5 bg-emerald-50 border border-emerald-200 text-emerald-900 text-[11px] sm:text-xs font-bold px-3 py-1.5 rounded-full">
                 <i class="fa-solid fa-circle-check text-emerald-600"></i>
-                Gratuit pour préparer · 4,90 € pour télécharger le PDF
+                Gratuit pour préparer · 4,90 € le dossier vérifié et prêt à envoyer
             </p>
+            <div>
+                <button type="button" id="btn-installer" onclick="installerAppli()" class="hidden mt-3 inline-flex items-center gap-1.5 bg-blue-900 hover:bg-blue-800 text-white text-xs font-bold px-3.5 py-2 rounded-full shadow-sm">
+                    <i class="fa-solid fa-mobile-screen-button"></i><span>Installer l'appli sur mon téléphone</span>
+                </button>
+            </div>
         </div>
     </header>
 
@@ -166,6 +171,22 @@
 
                 <textarea id="input-situation-ia" rows="2" placeholder="Facultatif si vous prenez le courrier en photo. Ex : la CAF me demande un avis d'imposition…" class="w-full bg-slate-900 border border-blue-800 rounded-lg p-3 text-xs sm:text-sm text-white placeholder-slate-400 outline-none focus:border-emerald-400"></textarea>
 
+                <div class="flex items-center gap-2">
+                    <label for="langue-explication" class="text-xs text-blue-100 font-semibold shrink-0"><i class="fa-solid fa-language text-emerald-400 mr-1"></i>Explication en :</label>
+                    <select id="langue-explication" class="flex-1 min-w-0 bg-slate-900 border border-blue-800 rounded-lg px-2.5 py-2 text-xs text-white font-semibold outline-none focus:border-emerald-400">
+                        <option value="fr">Français</option>
+                        <option value="ar">العربية (arabe)</option>
+                        <option value="en">English (anglais)</option>
+                        <option value="es">Español (espagnol)</option>
+                        <option value="pt">Português (portugais)</option>
+                        <option value="tr">Türkçe (turc)</option>
+                        <option value="ro">Română (roumain)</option>
+                        <option value="ru">Русский (russe)</option>
+                        <option value="uk">Українська (ukrainien)</option>
+                        <option value="it">Italiano (italien)</option>
+                    </select>
+                </div>
+
                 <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2">
                     <label class="cursor-pointer bg-slate-800 hover:bg-slate-700 text-blue-100 border border-blue-700 text-xs font-semibold px-3.5 py-2.5 rounded-lg flex items-center justify-center gap-2 transition">
                         <i class="fa-solid fa-camera text-emerald-400"></i>
@@ -186,7 +207,7 @@
                 </label>
 
                 <div id="resultat-diagnostic-ia" class="hidden bg-slate-900/90 border border-emerald-500/40 rounded-lg p-3.5 text-xs space-y-2">
-                    <p id="texte-resume-diag" class="text-emerald-200 font-medium leading-relaxed"></p>
+                    <p id="texte-resume-diag" dir="auto" class="text-emerald-200 font-medium leading-relaxed whitespace-pre-line"></p>
                     <div id="zone-reponse-type" class="hidden bg-slate-950 p-2.5 rounded border border-slate-700">
                         <div class="flex justify-between items-center mb-1">
                             <span class="text-[10px] font-bold uppercase text-slate-400">Message prêt à copier pour répondre :</span>
@@ -245,6 +266,31 @@
                         <input type="text" id="input-destinataire" autocomplete="off" placeholder="À qui envoyez-vous le dossier ? (ex : CAF Rhône, Préfecture 69…)" class="w-full bg-slate-950 border border-blue-700 focus:border-emerald-400 rounded-lg px-3 py-2 text-xs text-white font-semibold outline-none">
                         <div id="suggestions-destinataire" class="hidden absolute left-6 right-0 top-full mt-1 bg-white rounded-lg shadow-xl border border-slate-200 overflow-hidden z-40 max-h-64 overflow-y-auto"></div>
                     </div>
+                </div>
+
+                <div class="bg-blue-900/60 border border-blue-800 rounded-xl p-3.5 space-y-2.5">
+                    <label class="flex items-start gap-2.5 cursor-pointer">
+                        <input type="checkbox" id="check-lettre" class="mt-0.5 w-4 h-4 accent-emerald-500 rounded cursor-pointer">
+                        <span class="text-xs text-blue-100">
+                            <strong class="text-white">Ajouter une lettre d'accompagnement</strong> au début du PDF (déjà écrite, avec vos infos et la liste de vos papiers)
+                        </span>
+                    </label>
+                    <div class="pl-6 flex flex-wrap gap-2">
+                        <button type="button" onclick="ouvrirMesInfos()" class="bg-slate-950 hover:bg-slate-900 border border-blue-700 text-white text-xs font-bold px-3 py-2 rounded-lg flex items-center gap-1.5">
+                            <i class="fa-solid fa-user-pen text-emerald-400"></i><span>Mes infos</span> <span id="etat-mes-infos" class="text-amber-300">(à remplir)</span>
+                        </button>
+                        <button type="button" onclick="ouvrirLettre()" class="bg-slate-950 hover:bg-slate-900 border border-blue-700 text-white text-xs font-bold px-3 py-2 rounded-lg flex items-center gap-1.5">
+                            <i class="fa-solid fa-envelope text-emerald-400"></i><span>Voir la lettre</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="space-y-1.5">
+                    <button type="button" id="btn-verifier-dossier" onclick="verifierDossierIA()" class="w-full bg-white hover:bg-emerald-50 text-blue-950 font-extrabold py-3 px-4 rounded-xl text-sm transition flex items-center justify-center gap-2 border-2 border-emerald-400 shadow">
+                        <i class="fa-solid fa-list-check text-emerald-600"></i><span>Vérifier mon dossier avant l'envoi</span>
+                    </button>
+                    <p class="text-[11px] text-blue-200 text-center">L'IA contrôle chaque papier : le bon document, la date, la lisibilité.</p>
+                    <div id="resultat-verification" class="hidden bg-white text-slate-900 rounded-xl p-3.5 text-xs space-y-2"></div>
                 </div>
 
                 <button type="button" id="btn-telecharger-tout" onclick="assemblerEtTelechargerTout()" class="w-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold py-4 px-5 rounded-xl text-sm sm:text-base transition shadow-lg flex items-center justify-center gap-2.5">
@@ -314,7 +360,6 @@
         <a href="/legal.html#confidentialite" class="hover:text-blue-900 underline">Confidentialité</a>
         <a href="/legal.html#cgv" class="hover:text-blue-900 underline">CGV</a>
         <a href="#professionnels" class="hover:text-blue-900 underline">Professionnels</a>
-        <a href="#" onclick="document.getElementById('bandeau-mesure').classList.remove('hidden'); return false;" class="hover:text-blue-900 underline">Mesure d'audience</a>
     </footer>
 
     <div id="modal-paiement" class="hidden fixed inset-0 bg-slate-950/85 z-50 flex items-center justify-center p-4">
@@ -335,9 +380,10 @@
                 </div>
 
                 <ul class="space-y-2 text-xs text-slate-700 font-medium">
+                    <li class="flex items-center gap-2"><i class="fa-solid fa-circle-check text-emerald-600"></i><span>Chaque papier vérifié par l'IA avant l'envoi</span></li>
                     <li class="flex items-center gap-2"><i class="fa-solid fa-circle-check text-emerald-600"></i><span>Ce dossier en un seul PDF protégé par filigrane</span></li>
-                    <li class="flex items-center gap-2"><i class="fa-solid fa-circle-check text-emerald-600"></i><span>Retéléchargeable autant de fois que besoin pendant 14 jours</span></li>
-                    <li class="flex items-center gap-2"><i class="fa-solid fa-circle-check text-emerald-600"></i><span>Recherches et lecture de courriers sans limite pendant 14 jours</span></li>
+                    <li class="flex items-center gap-2"><i class="fa-solid fa-circle-check text-emerald-600"></i><span>La lettre d'accompagnement déjà écrite</span></li>
+                    <li class="flex items-center gap-2"><i class="fa-solid fa-circle-check text-emerald-600"></i><span>Retéléchargeable 14 jours, recherches sans limite</span></li>
                 </ul>
 
                 <div id="zone-achat" class="pt-2 space-y-3">
@@ -360,6 +406,54 @@
                 <p class="text-[11px] text-center text-slate-400 pt-1">
                     <i class="fa-solid fa-lock mr-1"></i>Paiement 100 % sécurisé par Stripe • Activation immédiate
                 </p>
+            </div>
+        </div>
+    </div>
+
+    <div id="modal-mes-infos" class="hidden fixed inset-0 bg-slate-950/80 z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full max-h-[92vh] flex flex-col overflow-hidden shadow-2xl">
+            <div class="bg-blue-950 text-white px-5 py-3.5 flex items-center justify-between">
+                <h3 class="font-extrabold text-base flex items-center gap-2"><i class="fa-solid fa-user-pen text-emerald-400"></i>Mes infos</h3>
+                <button type="button" onclick="fermerMesInfos()" aria-label="Fermer" class="text-slate-300 hover:text-white text-xl"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="p-5 space-y-3 overflow-y-auto text-sm">
+                <p class="text-xs text-emerald-900 bg-emerald-50 border border-emerald-200 rounded-lg p-2.5"><i class="fa-solid fa-lock mr-1"></i>Vos infos restent <strong>uniquement sur ce téléphone</strong>. Elles servent à écrire votre lettre et ne sont jamais envoyées.</p>
+                <label class="block"><span class="text-xs font-bold text-slate-700">Prénom et nom</span>
+                    <input id="mi-nom" type="text" maxlength="160" autocomplete="name" class="mt-1 w-full border border-slate-300 rounded-lg px-3 py-2.5 text-sm outline-none focus:border-blue-900"></label>
+                <label class="block"><span class="text-xs font-bold text-slate-700">Adresse (numéro et rue)</span>
+                    <input id="mi-adresse" type="text" maxlength="160" autocomplete="street-address" class="mt-1 w-full border border-slate-300 rounded-lg px-3 py-2.5 text-sm outline-none focus:border-blue-900"></label>
+                <label class="block"><span class="text-xs font-bold text-slate-700">Code postal et ville</span>
+                    <input id="mi-cpville" type="text" maxlength="160" placeholder="Ex : 69120 Vaulx-en-Velin" class="mt-1 w-full border border-slate-300 rounded-lg px-3 py-2.5 text-sm outline-none focus:border-blue-900"></label>
+                <label class="block"><span class="text-xs font-bold text-slate-700">Téléphone <span class="font-normal text-slate-500">(facultatif)</span></span>
+                    <input id="mi-tel" type="tel" maxlength="40" autocomplete="tel" class="mt-1 w-full border border-slate-300 rounded-lg px-3 py-2.5 text-sm outline-none focus:border-blue-900"></label>
+                <label class="block"><span class="text-xs font-bold text-slate-700">E-mail <span class="font-normal text-slate-500">(facultatif)</span></span>
+                    <input id="mi-mail" type="email" maxlength="120" autocomplete="email" class="mt-1 w-full border border-slate-300 rounded-lg px-3 py-2.5 text-sm outline-none focus:border-blue-900"></label>
+                <label class="block"><span class="text-xs font-bold text-slate-700">Numéro de dossier ou d'allocataire <span class="font-normal text-slate-500">(facultatif, s'il est sur le courrier)</span></span>
+                    <input id="mi-numero" type="text" maxlength="60" class="mt-1 w-full border border-slate-300 rounded-lg px-3 py-2.5 text-sm outline-none focus:border-blue-900"></label>
+            </div>
+            <div class="bg-slate-100 px-5 py-3 flex justify-between items-center border-t border-slate-200 gap-2">
+                <button type="button" onclick="effacerMesInfos()" class="text-xs text-red-600 hover:underline font-semibold"><i class="fa-solid fa-trash mr-1"></i>Effacer mes infos</button>
+                <button type="button" onclick="enregistrerMesInfos()" class="bg-blue-900 hover:bg-blue-800 text-white text-sm font-bold px-5 py-2.5 rounded-xl">Enregistrer</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="modal-lettre" class="hidden fixed inset-0 bg-slate-950/80 z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-lg w-full max-h-[92vh] flex flex-col overflow-hidden shadow-2xl">
+            <div class="bg-blue-950 text-white px-5 py-3.5 flex items-center justify-between">
+                <h3 class="font-extrabold text-base flex items-center gap-2"><i class="fa-solid fa-envelope text-emerald-400"></i>Votre lettre d'accompagnement</h3>
+                <button type="button" onclick="fermerLettre()" aria-label="Fermer" class="text-slate-300 hover:text-white text-xl"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="p-4 space-y-2 overflow-y-auto">
+                <p class="text-xs text-slate-600">Vous pouvez modifier le texte. Elle sera mise au début de votre PDF. N'oubliez pas de la signer si vous l'imprimez.</p>
+                <textarea id="lettre-texte" rows="17" maxlength="6000" class="w-full border border-slate-300 rounded-lg p-3 text-xs leading-relaxed font-mono outline-none focus:border-blue-900"></textarea>
+            </div>
+            <div class="bg-slate-100 px-4 py-3 flex flex-wrap justify-between items-center border-t border-slate-200 gap-2">
+                <button type="button" onclick="refaireLettre()" class="text-xs text-blue-900 hover:underline font-bold"><i class="fa-solid fa-rotate mr-1"></i>Refaire la lettre</button>
+                <div class="flex gap-2">
+                    <button type="button" id="btn-copier-lettre" onclick="copierLettre()" class="bg-white border border-slate-300 text-slate-800 text-xs font-bold px-3 py-2.5 rounded-xl"><i class="fa-regular fa-copy mr-1"></i>Copier</button>
+                    <button type="button" onclick="fermerLettre()" class="bg-blue-900 hover:bg-blue-800 text-white text-xs font-bold px-4 py-2.5 rounded-xl">OK</button>
+                </div>
             </div>
         </div>
     </div>
@@ -566,7 +660,7 @@
                     try { cle = localStorage.getItem('dossierBlinde_dossier_en_paiement') || ''; localStorage.removeItem('dossierBlinde_dossier_en_paiement'); } catch (e) { /* rien */ }
                     marquerDossierPaye(cle);
                     mettreAJourStatutAbonnement();
-                    alert("Paiement confirmé ! Votre dossier est débloqué : appuyez sur « Télécharger mon dossier complet en PDF ».");
+                    alert("Paiement confirmé ! Votre dossier est débloqué.\n\n1. Appuyez sur « Vérifier mon dossier avant l'envoi ».\n2. Puis sur « Télécharger mon dossier complet en PDF ».");
                 } else {
                     alert((j.message || 'Activation impossible.') + ' Si vous avez été débité, contactez-nous avec le bouton « Aide ».');
                 }
@@ -684,7 +778,11 @@
         function ouvrirModalePaiement(raison) {
             const msg = document.getElementById('message-contexte-paiement');
             if (raison === 'pdf') {
-                msg.textContent = "Préparer votre dossier est gratuit ! Pour télécharger ce dossier en un seul PDF protégé, c'est 4,90 €.";
+                msg.textContent = "Préparer votre dossier est gratuit ! Pour le télécharger vérifié, protégé et avec sa lettre, c'est 4,90 €.";
+            } else if (raison === 'verification') {
+                msg.textContent = "La vérification de vos papiers par l'IA est incluse dans le dossier à 4,90 €, avec le PDF protégé et la lettre d'accompagnement.";
+            } else if (raison === 'lettre') {
+                msg.textContent = "La lettre d'accompagnement est incluse dans le dossier à 4,90 €, avec la vérification de vos papiers et le PDF protégé.";
             } else if (raison === 'autre-dossier') {
                 msg.textContent = "Vous avez déjà payé un autre dossier. Chaque dossier se paie séparément : 4,90 € pour télécharger celui-ci.";
             } else if (raison === 'courrier') {
@@ -1066,7 +1164,7 @@
             const derniere = parseInt(localStorage.getItem('dossierBlinde_derniere_activite') || '0', 10);
             if (derniere && Date.now() - derniere > DUREE_CONSERVATION_JOURS * 86400000) {
                 purgerCoffreAuDemarrage = true;
-                ['dossierBlinde_coffre_local', 'dossierBlinde_choix_id', 'dossierBlinde_mode_domicile', 'dossierBlinde_pieces_supp', 'dossierBlinde_selection', 'dossierBlinde_destinataire']
+                ['dossierBlinde_coffre_local', 'dossierBlinde_choix_id', 'dossierBlinde_mode_domicile', 'dossierBlinde_pieces_supp', 'dossierBlinde_selection', 'dossierBlinde_destinataire', 'dossierBlinde_mes_infos']
                     .forEach(function (k) { localStorage.removeItem(k); });
             }
         } catch (e) { /* stockage indisponible : rien à faire */ }
@@ -1502,7 +1600,8 @@
                     body: JSON.stringify({
                         mode: 'diagnostic',
                         descriptionSituation: situation || "Lis attentivement ce courrier reçu et indique en mots très simples quels documents fournir pour y répondre.",
-                        imageBase64: photoCourrierBase64 || undefined
+                        imageBase64: photoCourrierBase64 || undefined,
+                        langue: (document.getElementById('langue-explication') || {}).value || 'fr'
                     })
                 });
                 const res = await reponse.json();
@@ -1666,6 +1765,8 @@
         }
 
         function chargerChecklist() {
+            const resVerif = document.getElementById('resultat-verification');
+            if (resVerif) resVerif.classList.add('hidden'); // la liste a changé : la vérification est à refaire
             const selectEl = document.getElementById('select-dossier');
             const type = selectEl.value;
             memoriserSelection();
@@ -2688,6 +2789,14 @@
                 return;
             }
 
+            const avecLettre = document.getElementById('check-lettre').checked;
+            if (avecLettre && !lireMesInfos().nom) {
+                alert("Pour la lettre d'accompagnement, remplissez d'abord « Mes infos » (ou décochez « Ajouter une lettre d'accompagnement »).");
+                ouvrirMesInfos();
+                return;
+            }
+            dernierLettre = avecLettre ? texteLettreCourant() : '';
+
             const activerFiligrane = document.getElementById('check-protection-filigrane').checked;
             const destinataire = document.getElementById('input-destinataire').value.trim().toUpperCase();
             const dateEnvoi = new Date().toLocaleDateString('fr-FR');
@@ -2701,7 +2810,14 @@
             document.getElementById('titre-dossier-pdf').textContent = nomDossier + " — Préparé le " + new Date().toLocaleDateString('fr-FR');
             const containerPages = document.getElementById('liste-pages-filigranees');
 
-            containerPages.innerHTML = docsValides.map(function(doc, index) {
+            containerPages.innerHTML = '';
+            if (dernierLettre) {
+                const blocLettre = document.createElement('div');
+                blocLettre.className = 'page-a4-scan border border-slate-300 rounded-xl p-5 bg-white shadow-sm text-xs leading-relaxed whitespace-pre-line';
+                blocLettre.textContent = dernierLettre;
+                containerPages.appendChild(blocLettre);
+            }
+            containerPages.insertAdjacentHTML('beforeend', docsValides.map(function(doc, index) {
                 const badgeFiligrane = activerFiligrane
                     ? '<div class="absolute inset-0 flex items-center justify-center pointer-events-none select-none">' +
                         '<span class="text-red-600/35 font-extrabold text-base sm:text-xl uppercase tracking-widest -rotate-12 border-2 border-red-600/35 px-4 py-2 text-center">' +
@@ -2720,7 +2836,7 @@
                         badgeFiligrane +
                     '</div>' +
                 '</div>';
-            }).join('');
+            }).join(''));
 
             afficherConseilOrganisme(destinataire);
             document.getElementById('apercu-dossier-final').classList.remove('hidden');
@@ -2791,8 +2907,9 @@
                 const pageW = pdf.internal.pageSize.getWidth();
                 const pageH = pdf.internal.pageSize.getHeight();
 
+                if (dernierLettre) ecrireLettrePdf(pdf, dernierLettre);
                 for (let i = 0; i < dernierDocsDossierGenere.length; i++) {
-                    if (i > 0) pdf.addPage();
+                    if (i > 0 || dernierLettre) pdf.addPage();
                     const doc = dernierDocsDossierGenere[i];
 
                     pdf.setFontSize(10);
@@ -2952,18 +3069,328 @@
 
         function viderCoffre() {
             if (Object.keys(coffrePhotos).length > 0 &&
-                !confirm("Effacer TOUS vos papiers de ce téléphone ?\n\nCette action est définitive.")) return;
+                !confirm("Effacer TOUS vos papiers (et vos infos) de ce téléphone ?\n\nCette action est définitive.")) return;
             coffrePhotos = {};
             choixIdentite = {};
             modeDomicile = 'direct';
             piecesSupplementaires = {};
             ['option-dossier-recherche', 'option-dossier-courrier'].forEach(function (id) { const o = document.getElementById(id); if (o) o.classList.add('hidden'); });
             document.getElementById('select-dossier').value = 'loc_salarie';
-            try { localStorage.removeItem('dossierBlinde_selection'); localStorage.removeItem('dossierBlinde_destinataire'); } catch (e) { /* rien */ }
+            try { localStorage.removeItem('dossierBlinde_selection'); localStorage.removeItem('dossierBlinde_destinataire'); localStorage.removeItem('dossierBlinde_mes_infos'); } catch (e) { /* rien */ }
+            lettresModifiees = {}; majEtatMesInfos(); document.getElementById('check-lettre').checked = false;
+            const resVerif = document.getElementById('resultat-verification'); if (resVerif) { resVerif.innerHTML = ''; resVerif.classList.add('hidden'); }
             const champDest = document.getElementById('input-destinataire'); if (champDest) champDest.value = '';
             sauvegarderCoffre();
             chargerChecklist();
             ouvrirCoffreFort();
+        }
+
+        // ===== Mes infos : gardées uniquement sur ce téléphone, jamais envoyées =====
+        const CLE_MES_INFOS = 'dossierBlinde_mes_infos';
+        const CHAMPS_MES_INFOS = ['nom', 'adresse', 'cpville', 'tel', 'mail', 'numero'];
+        let lettresModifiees = {};
+        let dernierLettre = '';
+        function lireMesInfos() {
+            let o = {};
+            try { o = JSON.parse(localStorage.getItem(CLE_MES_INFOS) || '{}') || {}; } catch (e) { o = {}; }
+            const r = {};
+            CHAMPS_MES_INFOS.forEach(function (k) { r[k] = sansBalises(o[k] || '').trim().slice(0, 160); });
+            return r;
+        }
+        function majEtatMesInfos() {
+            const el = document.getElementById('etat-mes-infos');
+            if (!el) return;
+            const ok = !!lireMesInfos().nom;
+            el.textContent = ok ? '✓' : '(à remplir)';
+            el.className = ok ? 'text-emerald-400' : 'text-amber-300';
+        }
+        function ouvrirMesInfos() {
+            const i = lireMesInfos();
+            CHAMPS_MES_INFOS.forEach(function (k) { document.getElementById('mi-' + k).value = i[k]; });
+            document.getElementById('modal-mes-infos').classList.remove('hidden');
+        }
+        function fermerMesInfos() { document.getElementById('modal-mes-infos').classList.add('hidden'); }
+        function enregistrerMesInfos() {
+            const o = {};
+            CHAMPS_MES_INFOS.forEach(function (k) { o[k] = sansBalises(document.getElementById('mi-' + k).value).trim().slice(0, 160); });
+            try { localStorage.setItem(CLE_MES_INFOS, JSON.stringify(o)); } catch (e) { alert("Impossible d'enregistrer sur ce téléphone."); }
+            lettresModifiees = {};
+            if (o.nom) document.getElementById('check-lettre').checked = true;
+            majEtatMesInfos();
+            fermerMesInfos();
+        }
+        function effacerMesInfos() {
+            if (!confirm("Effacer vos infos de ce téléphone ?")) return;
+            try { localStorage.removeItem(CLE_MES_INFOS); } catch (e) { /* rien */ }
+            CHAMPS_MES_INFOS.forEach(function (k) { document.getElementById('mi-' + k).value = ''; });
+            document.getElementById('check-lettre').checked = false;
+            lettresModifiees = {};
+            majEtatMesInfos();
+        }
+
+        // Les emplacements de la liste affichée, avec ou sans papier
+        function papiersDuDossierCourant() {
+            const res = [], vues = new Set();
+            document.querySelectorAll('#checklist-container input[type="file"][data-cle]').forEach(function (inp) {
+                const cle = inp.getAttribute('data-cle');
+                if (vues.has(cle)) return;
+                vues.add(cle);
+                const d = coffrePhotos[cle];
+                res.push({ cle: cle, titre: sansBalises(inp.getAttribute('data-titre') || (d && d.titre) || ''), doc: (d && d.statut === 'valide') ? d : null });
+            });
+            return res;
+        }
+        function nomDemarcheCourante() {
+            const sel = document.getElementById('select-dossier');
+            return sansBalises(((sel.options[sel.selectedIndex] || {}).text) || '').trim();
+        }
+        function nomPapierSimple(titre) {
+            return String(titre || '').replace(/\s*-\s*FACE\s+(RECTO|VERSO)\s*$/i, '').replace(/\s*\(Page principale avec photo\)\s*$/i, '').trim();
+        }
+
+        // ===== Lettre d'accompagnement : écrite sur le téléphone, sans IA =====
+        function genererLettre() {
+            const i = lireMesInfos();
+            const dest = sansBalises(document.getElementById('input-destinataire').value).trim();
+            const demarche = nomDemarcheCourante();
+            const vus = new Set(), pieces = [];
+            papiersDuDossierCourant().forEach(function (p) {
+                if (!p.doc) return;
+                const n = nomPapierSimple(p.titre);
+                const k = n.toLowerCase();
+                if (n && !vus.has(k)) { vus.add(k); pieces.push(n); }
+            });
+            const ville = (i.cpville || '').replace(/^\s*\d{4,5}\s*/, '').trim();
+            const date = new Date().toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
+            const L = [];
+            L.push(i.nom || '[Votre prénom et nom]');
+            L.push(i.adresse || '[Votre adresse]');
+            L.push(i.cpville || '[Code postal et ville]');
+            if (i.tel) L.push('Tél. : ' + i.tel);
+            if (i.mail) L.push(i.mail);
+            L.push('');
+            L.push("À l'attention de : " + (dest || "[Nom de l'organisme]"));
+            L.push('');
+            L.push((ville ? ('Fait à ' + ville + ', le ') : 'Le ') + date);
+            L.push('');
+            L.push('Objet : envoi des pièces justificatives');
+            if (demarche) L.push('Dossier : ' + demarche);
+            if (i.numero) L.push('Référence : ' + i.numero);
+            L.push('');
+            L.push('Madame, Monsieur,');
+            L.push('');
+            L.push('Veuillez trouver ci-joint les documents demandés pour mon dossier.');
+            L.push('');
+            L.push('Pièces jointes :');
+            if (pieces.length) pieces.forEach(function (n, k) { L.push((k + 1) + '. ' + n); });
+            else L.push('[Liste de vos papiers]');
+            L.push('');
+            L.push('Je reste à votre disposition pour tout renseignement complémentaire.');
+            L.push('');
+            L.push("Je vous prie d'agréer, Madame, Monsieur, l'expression de mes salutations distinguées.");
+            L.push('');
+            L.push(i.nom || '[Votre prénom et nom]');
+            L.push('Signature :');
+            return L.join('\n');
+        }
+        function texteLettreCourant() {
+            return lettresModifiees[cleDossierCourant()] || genererLettre();
+        }
+        function ouvrirLettre() {
+            document.getElementById('lettre-texte').value = texteLettreCourant();
+            document.getElementById('modal-lettre').classList.remove('hidden');
+        }
+        function fermerLettre() {
+            const t = document.getElementById('lettre-texte').value;
+            if (t.trim() && t !== genererLettre()) lettresModifiees[cleDossierCourant()] = sansBalises(t).slice(0, 6000);
+            document.getElementById('modal-lettre').classList.add('hidden');
+        }
+        function refaireLettre() {
+            delete lettresModifiees[cleDossierCourant()];
+            document.getElementById('lettre-texte').value = genererLettre();
+        }
+        async function copierLettre() {
+            if (PAIEMENT_ACTIF && !dossierCourantPaye()) { fermerLettre(); ouvrirModalePaiement('lettre'); return; }
+            const zone = document.getElementById('lettre-texte');
+            const btn = document.getElementById('btn-copier-lettre');
+            try { await navigator.clipboard.writeText(zone.value); }
+            catch (e) { zone.select(); try { document.execCommand('copy'); } catch (e2) { /* rien */ } }
+            btn.innerHTML = '<i class="fa-solid fa-check mr-1"></i>Copié !';
+            setTimeout(function () { btn.innerHTML = '<i class="fa-regular fa-copy mr-1"></i>Copier'; }, 2000);
+        }
+        function ecrireLettrePdf(pdf, texte) {
+            const pageW = pdf.internal.pageSize.getWidth();
+            const pageH = pdf.internal.pageSize.getHeight();
+            pdf.setFont('helvetica', 'normal');
+            pdf.setFontSize(11);
+            pdf.setTextColor(15, 23, 42);
+            const lignes = pdf.splitTextToSize(String(texte), pageW - 40);
+            let y = 25;
+            lignes.forEach(function (l) {
+                if (y > pageH - 20) { pdf.addPage(); y = 25; }
+                pdf.text(l, 20, y);
+                y += 5.6;
+            });
+        }
+
+        // ===== Vérification du dossier par l'IA (dossier payé) =====
+        function reduireImagePourIA(src) {
+            return new Promise(function (resolve) {
+                const img = new Image();
+                img.onload = function () {
+                    const e = Math.min(1, 1100 / Math.max(img.width, img.height));
+                    const c = document.createElement('canvas');
+                    c.width = Math.round(img.width * e); c.height = Math.round(img.height * e);
+                    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+                    let q = 0.7, d = c.toDataURL('image/jpeg', q);
+                    while (d.length > 1400000 && q > 0.3) { q -= 0.15; d = c.toDataURL('image/jpeg', q); }
+                    resolve(d.length <= 1400000 ? d : null);
+                };
+                img.onerror = function () { resolve(null); };
+                img.src = src;
+            });
+        }
+        let verificationEnCours = false;
+        async function verifierDossierIA() {
+            if (verificationEnCours) return;
+            const papiers = papiersDuDossierCourant();
+            const avecPhoto = papiers.filter(function (p) { return p.doc; });
+            if (avecPhoto.length === 0) { alert("Ajoutez d'abord vos papiers dans la liste ci-dessus."); return; }
+            if (PAIEMENT_ACTIF && !dossierCourantPaye()) { ouvrirModalePaiement('verification'); return; }
+            if (!confirm("Les photos de vos papiers vont être envoyées à l'IA pour être vérifiées, une par une.\n\nElles ne sont pas conservées par DossierBlindé.\n\nContinuer ?")) return;
+
+            verificationEnCours = true;
+            const btn = document.getElementById('btn-verifier-dossier');
+            const zone = document.getElementById('resultat-verification');
+            btn.disabled = true;
+            zone.classList.add('hidden');
+            const resultats = [];
+            let bloque = false;
+            try {
+                for (let k = 0; k < avecPhoto.length; k++) {
+                    btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i><span>Vérification ' + (k + 1) + ' / ' + avecPhoto.length + '…</span>';
+                    const p = avecPhoto[k];
+                    let r;
+                    try {
+                        const img = await reduireImagePourIA(p.doc.image);
+                        if (!img) throw new Error('image');
+                        const rep = await fetch('/api/verifier', {
+                            method: 'POST', headers: entetesApi(),
+                            body: JSON.stringify({ mode: 'verif_page', titreAttendu: p.titre, demarche: nomDemarcheCourante(), imageBase64: img })
+                        });
+                        const j = await rep.json();
+                        if (j.code === 'paiement') { bloque = true; break; }
+                        r = j.ok ? j : { erreur: j.message || 'Non vérifié.' };
+                        if (rep.status === 429) { resultats.push({ p: p, r: r }); break; }
+                    } catch (e) {
+                        r = { erreur: 'Non vérifié (problème de connexion). Réessayez.' };
+                    }
+                    resultats.push({ p: p, r: r });
+                }
+            } finally {
+                verificationEnCours = false;
+                btn.disabled = false;
+                btn.innerHTML = '<i class="fa-solid fa-list-check text-emerald-600"></i><span>Vérifier mon dossier avant l\'envoi</span>';
+            }
+            if (bloque) {
+                estPremium = false;
+                try { localStorage.removeItem('dossierBlinde_token'); } catch (e) { /* rien */ }
+                mettreAJourStatutAbonnement();
+                ouvrirModalePaiement('verification');
+                return;
+            }
+            afficherResultatVerification(resultats, papiers.filter(function (p) { return !p.doc; }));
+        }
+        function afficherResultatVerification(resultats, manquants) {
+            const zone = document.getElementById('resultat-verification');
+            zone.innerHTML = '';
+            let nbPb = 0, nbDoute = 0;
+            const lignes = resultats.map(function (x) {
+                const r = x.r, msgs = [];
+                let etat = 'ok';
+                if (r.erreur) { etat = 'doute'; msgs.push(r.erreur); }
+                else {
+                    const vu = r.type_detecte ? ' (on voit : ' + r.type_detecte + ')' : '';
+                    if (r.correspond === 'non') { etat = 'pb'; msgs.push("Ce n'est pas le bon papier" + vu + '.'); }
+                    else if (r.correspond === 'incertain') { etat = 'doute'; msgs.push('Impossible de confirmer que c\'est le bon papier' + vu + '.'); }
+                    if (!r.lisible) { etat = 'pb'; msgs.push('La photo est difficile à lire.'); }
+                    if (!r.complet) { etat = 'pb'; msgs.push('Une partie du papier semble coupée.'); }
+                    if (r.trop_ancien === 'oui') { etat = 'pb'; msgs.push('Document trop ancien' + (r.date_document ? ' (daté du ' + r.date_document + ')' : '') + '.'); }
+                    if (etat !== 'ok') {
+                        if (r.probleme && msgs.indexOf(r.probleme) < 0) msgs.push(r.probleme);
+                        if (r.conseil) msgs.push('👉 ' + r.conseil);
+                    } else if (r.date_document) msgs.push('Date : ' + r.date_document);
+                }
+                if (etat === 'pb') nbPb++;
+                if (etat === 'doute') nbDoute++;
+                return { titre: x.p.titre, etat: etat, msgs: msgs };
+            });
+
+            const tete = document.createElement('p');
+            tete.className = 'text-sm font-extrabold';
+            if (nbPb === 0 && nbDoute === 0 && manquants.length === 0) {
+                tete.className += ' text-emerald-700';
+                tete.textContent = '✅ Tout semble bon ! Votre dossier paraît complet.';
+            } else {
+                const n = nbPb + manquants.length;
+                tete.className += n ? ' text-red-700' : ' text-amber-700';
+                tete.textContent = n ? ('⚠️ ' + n + ' point' + (n > 1 ? 's' : '') + ' à corriger avant l\'envoi') : '⚠️ Quelques papiers à vérifier vous-même';
+            }
+            zone.appendChild(tete);
+
+            manquants.forEach(function (m) {
+                const d = document.createElement('div');
+                d.className = 'border border-red-200 bg-red-50 rounded-lg p-2.5';
+                d.textContent = '❌ Il manque : ' + m.titre;
+                zone.appendChild(d);
+            });
+            lignes.forEach(function (l) {
+                const d = document.createElement('div');
+                d.className = 'border rounded-lg p-2.5 ' + (l.etat === 'ok' ? 'border-emerald-200 bg-emerald-50' : (l.etat === 'pb' ? 'border-red-200 bg-red-50' : 'border-amber-200 bg-amber-50'));
+                const t = document.createElement('p');
+                t.className = 'font-bold';
+                t.textContent = (l.etat === 'ok' ? '✅ ' : (l.etat === 'pb' ? '❌ ' : '⚠️ ')) + l.titre;
+                d.appendChild(t);
+                l.msgs.forEach(function (m) { const q = document.createElement('p'); q.className = 'text-slate-700 mt-0.5'; q.textContent = m; d.appendChild(q); });
+                zone.appendChild(d);
+            });
+            if (nbPb || manquants.length) {
+                const a = document.createElement('p');
+                a.className = 'text-slate-700';
+                a.textContent = 'Corrigez avec « Refaire » ou « Photo » dans la liste, puis relancez la vérification.';
+                zone.appendChild(a);
+            }
+            const pied = document.createElement('p');
+            pied.className = 'text-[11px] text-slate-500 border-t border-slate-200 pt-2';
+            pied.textContent = "Vérification automatique pour éviter les oublis : elle ne remplace pas la décision de l'organisme.";
+            zone.appendChild(pied);
+            zone.classList.remove('hidden');
+            zone.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        // ===== Appli installable (téléphone) =====
+        let invitationInstall = null;
+        const estIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+        const appliDejaInstallee = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true;
+        function montrerBoutonInstaller(oui) {
+            const b = document.getElementById('btn-installer');
+            if (b) b.classList.toggle('hidden', !oui);
+        }
+        window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); invitationInstall = e; montrerBoutonInstaller(true); });
+        window.addEventListener('appinstalled', function () { invitationInstall = null; montrerBoutonInstaller(false); });
+        if (estIOS && !appliDejaInstallee) montrerBoutonInstaller(true);
+        async function installerAppli() {
+            if (invitationInstall) {
+                invitationInstall.prompt();
+                try { await invitationInstall.userChoice; } catch (e) { /* rien */ }
+                invitationInstall = null;
+                montrerBoutonInstaller(false);
+            } else if (estIOS) {
+                alert("Pour installer DossierBlindé sur votre iPhone :\n\n1. Dans Safari, appuyez sur le bouton Partager (le carré avec une flèche vers le haut).\n2. Choisissez « Sur l'écran d'accueil ».\n3. Appuyez sur « Ajouter ».");
+            }
+        }
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', function () { navigator.serviceWorker.register('/sw.js').catch(function () { /* rien */ }); });
         }
 
         function revenirAccueil(e) {
@@ -2975,6 +3402,7 @@
             document.getElementById('bloc-assistant-ia').classList.add('hidden');
             document.getElementById('banniere-alerte-ia').classList.add('hidden');
             document.getElementById('apercu-dossier-final').classList.add('hidden');
+            document.getElementById('resultat-verification').classList.add('hidden');
             const select = document.getElementById('select-dossier');
             select.value = 'loc_salarie';
             chargerChecklist();
@@ -2987,6 +3415,8 @@
         chargerChecklist();
         chargerCoffreDepuisAppareil();
         verifierPassServeur();
+        majEtatMesInfos();
+        document.getElementById('check-lettre').checked = !!lireMesInfos().nom; // lettre cochée d'office quand les infos sont remplies
 
         if (MODE_TEST && STRIPE_TEST_ACTIF) {
             const bandeau = document.createElement('div');
@@ -3486,52 +3916,8 @@
             document.body.appendChild(b);
         })();
     </script>
-    <!-- ===== Mesure d'audience Microsoft Clarity (uniquement avec l'accord du visiteur) ===== -->
-    <div id="bandeau-mesure" class="hidden fixed bottom-3 inset-x-3 sm:inset-x-auto sm:right-4 sm:max-w-sm z-[60] bg-white border border-slate-300 rounded-2xl shadow-xl p-4 text-sm text-slate-800">
-        <p class="font-bold text-blue-950 mb-1">Nous aider à améliorer le site ?</p>
-        <p class="text-xs text-slate-600">Avec votre accord, nous mesurons de façon anonyme comment le site est utilisé (clics, pages). <strong>Vos papiers, photos et textes sont toujours masqués</strong> et ne sont jamais enregistrés. <a href="/legal.html#confidentialite" class="underline">En savoir plus</a></p>
-        <div class="flex gap-2 mt-3">
-            <button type="button" onclick="choixMesure(false)" class="w-1/2 bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs py-2.5 rounded-xl">Refuser</button>
-            <button type="button" onclick="choixMesure(true)" class="w-1/2 bg-blue-900 hover:bg-blue-800 text-white font-bold text-xs py-2.5 rounded-xl">Accepter</button>
-        </div>
-    </div>
-    <script>
-        // 👉 Collez ici l'identifiant de votre projet Clarity (clarity.microsoft.com > Settings > Overview > Project ID)
-        const CLARITY_ID = "";
-
-        // Masque tout ce qui peut contenir une donnée personnelle : images, dessins, champs de saisie
-        function masquerPourClarity(racine) {
-            (racine.querySelectorAll ? racine.querySelectorAll('img, canvas, video, input, textarea, select, [data-cle]') : []).forEach(function (el) {
-                el.setAttribute('data-clarity-mask', 'true');
-            });
-        }
-        function demarrerClarity() {
-            if (!CLARITY_ID || window.clarity) return;
-            ['modal-scanner', 'modal-coffre', 'zone-impression-pdf', 'apercu-dossier-final', 'checklist-container', 'label-courrier-joint']
-                .forEach(function (id) { const el = document.getElementById(id); if (el) el.setAttribute('data-clarity-mask', 'true'); });
-            masquerPourClarity(document);
-            new MutationObserver(function (muts) {
-                muts.forEach(function (m) { m.addedNodes.forEach(function (n) { if (n.nodeType === 1) { if (/^(IMG|CANVAS|VIDEO|INPUT|TEXTAREA|SELECT)$/.test(n.tagName)) n.setAttribute('data-clarity-mask', 'true'); masquerPourClarity(n); } }); });
-            }).observe(document.body, { childList: true, subtree: true });
-            (function (c, l, a, r, i, t, y) {
-                c[a] = c[a] || function () { (c[a].q = c[a].q || []).push(arguments); };
-                t = l.createElement(r); t.async = 1; t.src = "https://www.clarity.ms/tag/" + i;
-                y = l.getElementsByTagName(r)[0]; y.parentNode.insertBefore(t, y);
-            })(window, document, "clarity", "script", CLARITY_ID);
-        }
-        function choixMesure(ok) {
-            try { localStorage.setItem('dossierBlinde_mesure', ok ? 'oui' : 'non'); localStorage.setItem('dossierBlinde_mesure_date', String(Date.now())); } catch (e) { /* rien */ }
-            document.getElementById('bandeau-mesure').classList.add('hidden');
-            if (ok) demarrerClarity();
-        }
-        (function () {
-            if (!CLARITY_ID) return; // tant que l'identifiant n'est pas collé, rien ne se passe
-            let choix = null, date = 0;
-            try { choix = localStorage.getItem('dossierBlinde_mesure'); date = parseInt(localStorage.getItem('dossierBlinde_mesure_date') || '0', 10); } catch (e) { /* rien */ }
-            const expire = Date.now() - date > 180 * 24 * 3600 * 1000; // on redemande après 6 mois
-            if (choix === 'oui' && !expire) demarrerClarity();
-            else if (choix !== 'non' || expire) document.getElementById('bandeau-mesure').classList.remove('hidden');
-        })();
-    </script>
+    <!-- ===== Mesure d'audience Vercel Web Analytics : sans cookies, aucune donnée personnelle ===== -->
+    <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
+    <script defer src="/_vercel/insights/script.js"></script>
 </body>
 </html>
