@@ -82,6 +82,7 @@
                 Gratuit pour préparer · 4,90 € le dossier vérifié et prêt à envoyer
             </p>
             <div>
+                <a href="#comment-ca-marche" class="mt-3 mr-2 inline-flex items-center gap-1.5 text-blue-900 text-xs font-bold underline underline-offset-2"><i class="fa-solid fa-circle-question"></i>Comment ça marche ? Mes données sont-elles protégées ?</a>
                 <button type="button" id="btn-installer" onclick="installerAppli()" class="hidden mt-3 inline-flex items-center gap-1.5 bg-blue-900 hover:bg-blue-800 text-white text-xs font-bold px-3.5 py-2 rounded-full shadow-sm">
                     <i class="fa-solid fa-mobile-screen-button"></i><span>Installer l'appli sur mon téléphone</span>
                 </button>
@@ -337,6 +338,71 @@
         </div>
 
     </main>
+
+    <section id="comment-ca-marche" class="max-w-3xl mx-auto px-4 pb-6 space-y-5">
+        <div class="bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 shadow-sm">
+            <p class="text-[11px] font-bold uppercase tracking-wide text-blue-800 mb-1"><i class="fa-solid fa-circle-question mr-1"></i>Comment ça marche</p>
+            <h2 class="text-lg sm:text-xl font-extrabold text-blue-950">Votre dossier prêt en 4 étapes</h2>
+            <ol class="mt-4 space-y-3 text-sm text-slate-800">
+                <li class="flex gap-3"><span class="shrink-0 w-7 h-7 rounded-full bg-blue-900 text-white font-extrabold flex items-center justify-center">1</span><span><strong>Choisissez votre démarche</strong> (logement, CAF, MDPH, titre de séjour…) ou prenez en photo un courrier reçu : on vous dit quels papiers fournir. <span class="text-emerald-700 font-semibold">Gratuit.</span></span></li>
+                <li class="flex gap-3"><span class="shrink-0 w-7 h-7 rounded-full bg-blue-900 text-white font-extrabold flex items-center justify-center">2</span><span><strong>Prenez vos papiers en photo</strong> avec votre téléphone. L'appli vérifie que la photo est nette et bien cadrée. <span class="text-emerald-700 font-semibold">Gratuit.</span></span></li>
+                <li class="flex gap-3"><span class="shrink-0 w-7 h-7 rounded-full bg-blue-900 text-white font-extrabold flex items-center justify-center">3</span><span><strong>Faites vérifier votre dossier</strong> : l'IA regarde si c'est le bon papier, s'il est assez récent et lisible, et ce qui manque. Vous corrigez et revérifiez. <span class="text-emerald-700 font-semibold">Gratuit.</span></span></li>
+                <li class="flex gap-3"><span class="shrink-0 w-7 h-7 rounded-full bg-emerald-600 text-white font-extrabold flex items-center justify-center">4</span><span><strong>Téléchargez votre dossier</strong> en un seul PDF, avec la lettre d'accompagnement et un filigrane au nom de l'organisme qui protège vos copies. <strong>4,90 € par dossier.</strong></span></li>
+            </ol>
+        </div>
+
+        <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-5 sm:p-6">
+            <p class="text-[11px] font-bold uppercase tracking-wide text-emerald-800 mb-1"><i class="fa-solid fa-lock mr-1"></i>Vos informations personnelles</p>
+            <h2 class="text-lg sm:text-xl font-extrabold text-emerald-950">Vos papiers restent chez vous</h2>
+            <div class="mt-4 grid sm:grid-cols-2 gap-4 text-sm">
+                <div>
+                    <p class="font-bold text-emerald-900 mb-2">Ce que nous faisons</p>
+                    <ul class="space-y-2 text-slate-800">
+                        <li class="flex gap-2"><i class="fa-solid fa-circle-check text-emerald-600 mt-0.5"></i><span>Vos photos, vos infos et votre dossier sont gardés <strong>uniquement sur votre téléphone</strong>.</span></li>
+                        <li class="flex gap-2"><i class="fa-solid fa-circle-check text-emerald-600 mt-0.5"></i><span>Le PDF et la lettre sont fabriqués <strong>sur votre téléphone</strong>.</span></li>
+                        <li class="flex gap-2"><i class="fa-solid fa-circle-check text-emerald-600 mt-0.5"></i><span>Un <strong>filigrane</strong> au nom de l'organisme empêche quelqu'un de réutiliser vos copies.</span></li>
+                        <li class="flex gap-2"><i class="fa-solid fa-circle-check text-emerald-600 mt-0.5"></i><span>Vous pouvez <strong>tout effacer</strong> en un clic, à tout moment.</span></li>
+                    </ul>
+                </div>
+                <div>
+                    <p class="font-bold text-red-800 mb-2">Ce que nous ne faisons jamais</p>
+                    <ul class="space-y-2 text-slate-800">
+                        <li class="flex gap-2"><i class="fa-solid fa-circle-xmark text-red-600 mt-0.5"></i><span>Garder vos papiers ou vos photos sur nos serveurs.</span></li>
+                        <li class="flex gap-2"><i class="fa-solid fa-circle-xmark text-red-600 mt-0.5"></i><span>Créer un compte ou demander votre mot de passe.</span></li>
+                        <li class="flex gap-2"><i class="fa-solid fa-circle-xmark text-red-600 mt-0.5"></i><span>Vendre vos informations ou nous en servir pour de la publicité.</span></li>
+                        <li class="flex gap-2"><i class="fa-solid fa-circle-xmark text-red-600 mt-0.5"></i><span>Voir votre numéro de carte bancaire : le paiement passe par Stripe, un service sécurisé.</span></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 shadow-sm">
+            <p class="text-[11px] font-bold uppercase tracking-wide text-blue-800 mb-1"><i class="fa-solid fa-robot mr-1"></i>L'intelligence artificielle</p>
+            <h2 class="text-lg sm:text-xl font-extrabold text-blue-950">Quand l'IA est utilisée, et ce qu'elle voit</h2>
+            <ul class="mt-4 space-y-2 text-sm text-slate-800">
+                <li class="flex gap-2"><i class="fa-solid fa-magnifying-glass text-blue-800 mt-0.5"></i><span><strong>Recherche d'une démarche</strong> : l'IA reçoit seulement les mots que vous tapez.</span></li>
+                <li class="flex gap-2"><i class="fa-solid fa-envelope-open-text text-blue-800 mt-0.5"></i><span><strong>Lecture d'un courrier</strong> : avant l'envoi, vous noircissez vous-même votre nom, votre adresse et vos numéros. L'IA n'en a pas besoin.</span></li>
+                <li class="flex gap-2"><i class="fa-solid fa-list-check text-blue-800 mt-0.5"></i><span><strong>Vérification du dossier</strong> : seulement si vous appuyez sur « Vérifier » et que vous acceptez. Chaque photo est envoyée une par une, puis effacée.</span></li>
+            </ul>
+            <div class="mt-4 bg-blue-50 border border-blue-100 rounded-xl p-3.5 text-sm text-slate-800 space-y-1.5">
+                <p><i class="fa-solid fa-shield-halved text-blue-800 mr-1"></i><strong>Rien ne part sans votre accord</strong> : une case à cocher ou un message vous le demande à chaque fois.</p>
+                <p><i class="fa-solid fa-shield-halved text-blue-800 mr-1"></i><strong>DossierBlindé ne garde rien.</strong> Notre fournisseur d'IA (Anthropic) n'utilise pas vos données pour s'entraîner et les supprime sous 30 jours.</p>
+                <p><i class="fa-solid fa-shield-halved text-blue-800 mr-1"></i>Les réponses de l'IA ne recopient <strong>ni nom, ni adresse, ni numéro</strong>.</p>
+            </div>
+            <p class="mt-3 text-xs text-slate-500">L'IA aide à éviter les oublis, mais elle peut se tromper : vérifiez toujours auprès de l'organisme. Détails dans notre <a href="/legal.html#confidentialite" class="underline hover:text-blue-900">page confidentialité</a>.</p>
+        </div>
+
+        <div class="bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 shadow-sm">
+            <p class="text-[11px] font-bold uppercase tracking-wide text-blue-800 mb-3"><i class="fa-solid fa-comments mr-1"></i>Questions fréquentes</p>
+            <div class="divide-y divide-slate-200 text-sm">
+                <details class="py-2.5"><summary class="font-bold text-blue-950 cursor-pointer">Est-ce que je dois créer un compte ?</summary><p class="mt-2 text-slate-700">Non. Pas de compte, pas de mot de passe. Vous ouvrez le site et vous commencez.</p></details>
+                <details class="py-2.5"><summary class="font-bold text-blue-950 cursor-pointer">Qu'est-ce qui est gratuit ?</summary><p class="mt-2 text-slate-700">La liste des papiers, la préparation, le rangement de vos photos et la vérification de votre dossier par l'IA (avec revérification des papiers corrigés). Vous payez seulement pour télécharger votre dossier final.</p></details>
+                <details class="py-2.5"><summary class="font-bold text-blue-950 cursor-pointer">Que se passe-t-il si je change de téléphone ?</summary><p class="mt-2 text-slate-700">Vos papiers ne sont gardés que sur le téléphone utilisé. Sur un autre téléphone, il faut les reprendre en photo : c'est le prix de la confidentialité.</p></details>
+                <details class="py-2.5"><summary class="font-bold text-blue-950 cursor-pointer">À quoi sert le filigrane ?</summary><p class="mt-2 text-slate-700">Il écrit sur chaque page « UNIQUEMENT POUR » et le nom de l'organisme, avec la date. Si quelqu'un vole une copie, il ne peut pas l'utiliser pour ouvrir un crédit ou louer un logement à votre nom.</p></details>
+                <details class="py-2.5"><summary class="font-bold text-blue-950 cursor-pointer">Et si je me suis trompé de papier ?</summary><p class="mt-2 text-slate-700">La vérification vous le dit gratuitement. Vous refaites la photo, puis vous relancez la vérification, sans payer.</p></details>
+            </div>
+        </div>
+    </section>
 
     <section id="professionnels" class="max-w-3xl mx-auto px-4 pb-6">
         <div class="bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 shadow-sm">
@@ -3929,7 +3995,7 @@
             ['Ma photo est refusée', "Posez le papier à plat, de préférence sur un fond sombre, près d'une fenêtre ou d'une lampe. Tenez le téléphone immobile et cadrez le papier en entier. Évitez les reflets (sortez la carte de sa pochette plastique)."],
             ['Mes papiers ont disparu', "Vos papiers sont gardés uniquement sur ce téléphone, dans ce navigateur. Ils disparaissent si vous changez de navigateur, utilisez la navigation privée, appuyez sur « Tout effacer », ou après 30 jours sans utilisation. Sur iPhone, Safari peut aussi les effacer après 7 jours sans visite : ajoutez DossierBlindé à votre écran d'accueil (Partager → « Sur l'écran d'accueil ») pour l'éviter."],
             ['Je n\'arrive pas à télécharger le PDF', "Vérifiez qu'au moins un papier est en vert dans la liste. Sur iPhone, le PDF peut s'ouvrir dans un nouvel onglet : appuyez sur Partager puis « Enregistrer dans Fichiers ». Si votre navigateur bloque le téléchargement, autorisez-le dans ses réglages."],
-            ['Mes papiers sont-ils en sécurité ?', "Vos papiers restent sur votre téléphone : ils ne sont envoyés à aucun serveur. Seuls le texte de vos recherches et, si vous l'acceptez, la photo d'un courrier à faire lire sont envoyés à notre IA. Ils ne sont pas conservés par DossierBlindé. Le filigrane protège vos copies contre le vol d'identité."],
+            ['Mes papiers sont-ils en sécurité ?', "Vos papiers restent sur votre téléphone : nous ne les stockons jamais. L'IA reçoit seulement le texte de vos recherches et, si vous l'acceptez, la photo d'un courrier (avec vos infos noircies) ou de vos papiers à vérifier, une par une. Rien n'est conservé par DossierBlindé. Le filigrane protège vos copies contre le vol d'identité."],
             ['Installer DossierBlindé sur mon téléphone', "Sur iPhone (Safari) : appuyez sur le bouton Partager (le carré avec une flèche vers le haut), puis « Sur l'écran d'accueil ». Sur Android (Chrome) : appuyez sur les trois points en haut à droite, puis « Installer l'application » ou « Ajouter à l'écran d'accueil ». L'icône DossierBlindé apparaît alors avec vos autres applications."],
             ['La liste de papiers est-elle officielle ?', "C'est une liste indicative préparée pour vous aider. Les exigences peuvent varier selon l'organisme : vérifiez toujours sur service-public.fr ou auprès de l'organisme avant d'envoyer votre dossier."],
             ['J\'ai payé mais ça ne marche pas', "Écrivez-nous avec l'adresse e-mail utilisée pour le paiement et la date. Ne nous envoyez jamais votre numéro de carte bancaire."]
